@@ -28,11 +28,16 @@
                 </div>
             </div>
 
-            <!-- Toggle de Tema -->
-            <button id="btnToggleTheme" class="btn-soft w-full flex items-center justify-center gap-2 text-xs">
-                <span id="themeIcon">☀️</span>
-                <span id="themeLabel">Tema Claro</span>
-            </button>
+            <!-- Toggle de Tema & Galeria -->
+            <div class="flex flex-col gap-1.5">
+                <button id="btnToggleTheme" class="btn-soft w-full flex items-center justify-center gap-2 text-xs">
+                    <span id="themeIcon">☀️</span>
+                    <span id="themeLabel">Tema Claro</span>
+                </button>
+                <button id="btnOpenThemes" class="btn-soft w-full flex items-center justify-center gap-2 text-xs">
+                    🎨 <span>Galeria de Temas</span>
+                </button>
+            </div>
 
             <!-- Navigation -->
             <nav class="flex flex-row lg:flex-col gap-1.5 overflow-x-auto pb-1 lg:pb-0">
@@ -217,6 +222,32 @@
                     <button type="submit" class="btn-accent">Adicionar</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- THEMES MODAL -->
+    <div id="themesModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+        <div class="cozy-panel w-full max-w-md p-5 flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-bold text-base">Galeria de Temas 🎨</h3>
+                <button id="closeThemesModal" class="btn-soft px-2 py-1 text-xs">✕</button>
+            </div>
+
+            <div id="themePresets" class="grid grid-cols-2 gap-2.5"></div>
+
+            <div class="flex flex-col gap-2 pt-3 border-t" style="border-color: var(--border-warm);">
+                <span class="text-xs font-semibold">Wallpaper de fundo</span>
+                <input type="url" id="wallpaperUrlInput" class="cozy-input" placeholder="URL da imagem (https://... opcional)">
+                <input type="file" id="wallpaperFileInput" accept="image/*" class="cozy-input text-xs">
+                <div class="flex items-center gap-2">
+                    <label for="wallpaperOpacity" class="text-[11px] shrink-0" style="color: var(--text-muted);">Opacidade:</label>
+                    <input type="range" id="wallpaperOpacity" min="0" max="0.8" step="0.05" value="0.25" class="w-full">
+                </div>
+                <div class="flex justify-between gap-2 pt-1">
+                    <button type="button" id="btnClearWallpaper" class="btn-soft text-xs">Remover Fundo</button>
+                    <button type="button" id="btnSaveWallpaper" class="btn-accent text-xs">Aplicar Fundo</button>
+                </div>
+            </div>
         </div>
     </div>
 
