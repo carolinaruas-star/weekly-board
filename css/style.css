@@ -25,6 +25,57 @@
 }
 
 /* =========================================
+   1B. VARIÁVEIS DE TEMA CLARO (Celestial Cream)
+   ========================================= */
+    body[data-theme="light"] {
+    --bg-main: #f7f3eb;
+    --bg-panel: rgba(255, 252, 246, 0.85);
+    --bg-panel-solid: #fffcf6;
+    --bg-cell: rgba(26, 36, 71, 0.025);
+    --bg-cell-hover: rgba(184, 142, 62, 0.10);
+
+    --border-warm: rgba(168, 128, 52, 0.28);
+    --border-strong: rgba(168, 128, 52, 0.55);
+
+    --text-main: #1d2642;
+    --text-muted: #5c6784;
+
+    --accent: #b88e3e;        /* Dourado queimado com bom contraste no claro */
+    --accent-hover: #a0792f;
+    --accent-text: #fffcf6;
+
+    --shadow-soft: 0 10px 28px rgba(29, 38, 66, 0.08);
+    background: radial-gradient(circle at top right, #efe6d5 0%, var(--bg-main) 55%, #f2ece0 100%);
+}
+
+body[data-theme="light"] .grid-header-cell {
+    background: rgba(255, 252, 246, 0.96);
+}
+
+body[data-theme="light"] .grid-hour-cell {
+    background: rgba(29, 38, 66, 0.04);
+    border-bottom-color: rgba(29, 38, 66, 0.08);
+}
+
+body[data-theme="light"] .grid-slot-cell {
+    border-right-color: rgba(29, 38, 66, 0.07);
+    border-bottom-color: rgba(29, 38, 66, 0.07);
+}
+
+body[data-theme="light"] .task-card {
+    background: rgba(255, 252, 246, 0.96);
+}
+
+body[data-theme="light"] .cozy-input {
+    background: #ffffff;
+}
+
+body[data-theme="light"] .btn-soft {
+    background: rgba(29, 38, 66, 0.04);
+}
+
+
+/* =========================================
    2. RESET & BASE
    ========================================= */
 * {

@@ -61,6 +61,10 @@ const btnNewTask = document.getElementById('btnNewTask');
 const btnNewTag = document.getElementById('btnNewTag');
 const btnClearDone = document.getElementById('btnClearDone');
 
+const btnToggleTheme = document.getElementById('btnToggleTheme');
+const themeIcon = document.getElementById('themeIcon');
+const themeLabel = document.getElementById('themeLabel');
+
 // Modal de Tarefa
 const taskModal = document.getElementById('taskModal');
 const taskModalTitle = document.getElementById('taskModalTitle');
@@ -434,7 +438,31 @@ tagForm.addEventListener('submit', (e) => {
     showToast('Etiqueta criada!');
 });
 
+const THEME_KEY = 'weekly_board_theme';
+
+function applyTheme(theme) {
+    const isLight = theme === 'light';
+    document.body.dataset.theme = theme;
+    if (themeIcon && themeLabel) {
+        themeIcon.textContent = isLight ? '🌙' : '☀️';
+        themeLabel.textContent = isLight ? 'Tema Escuro' : 'Tema Claro';
+    }
+}
+
+function initTheme() {
+    const savedTheme = localStorage.getItem(THEME_KEY) || 'dark';
+    applyTheme(savedTheme);
+}
+
+btnToggleTheme.addEventListener('click', () => {
+    const nextTheme = document.body.dataset.theme === 'light' ? 'dark' : 'light';
+    localStorage.setItem(THEME_KEY, nextTheme);
+    applyTheme(nextTheme);
+    showToast(nextTheme === 'light' ? 'Tema claro ativado!' : 'Tema escuro ativado!');
+});
+
 /* =========================================
    7. INICIALIZAÇÃO
    ========================================= */
+initTheme();
 renderAll();
