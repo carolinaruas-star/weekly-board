@@ -14,3 +14,7 @@ desktop.ini
 *.tmp
 *.bak
 backup-*.json
+
+style1.css
+app1.js
+index1.html
