@@ -17,7 +17,7 @@ Aplicação web estática para organização semanal, construída com HTML, CSS 
 - [x] Lista de atividades (backlog) sem horário fixo com links clicáveis
 - [x] Cards com *drag-and-drop*, tags coloridas personalizadas, filtros e duplicação
 - [X] Blocos de múltiplas horas, acompanhamento de conclusão e notas rápidas
-- [ ] Exportação e importação de backup em formato JSON
+- [X] Exportação e importação de backup em formato JSON
 - [X] Aba de *Vision Board* personalizável
 - [ ] Aba com temas pré-definidos
 - [X] Opção tema escuro/claro
