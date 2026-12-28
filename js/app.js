@@ -1,7 +1,8 @@
 /* =========================================
-   1. ESTADO GLOBAL & LOCALSTORAGE
+1. ESTADO GLOBAL & LOCALSTORAGE
    ========================================= */
 const STORAGE_KEY = 'weekly_board_data_v1';
+const THEME_KEY = 'weekly_board_theme';
 
 const DAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 // 24h começando às 07:00 e indo até 06:00 (fechando o ciclo 07:00–07:00)
@@ -25,7 +26,8 @@ function loadState() {
             const parsed = JSON.parse(saved);
             return {
                 tags: Array.isArray(parsed.tags) && parsed.tags.length ? parsed.tags : [...DEFAULT_TAGS],
-                tasks: Array.isArray(parsed.tasks) ? parsed.tasks : []
+                tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
+                backlog: Array.isArray(parsed.backlog) ? parsed.backlog : []
             };
         }
     } catch (err) {
@@ -33,7 +35,8 @@ function loadState() {
     }
     return {
         tags: [...DEFAULT_TAGS],
-        tasks: []
+        tasks: [],
+        backlog: []
     };
 }
 
@@ -50,7 +53,7 @@ function getTagById(tagId) {
 }
 
 /* =========================================
-   2. REFERÊNCIAS DO DOM
+2. REFERÊNCIAS DO DOM
    ========================================= */
 const plannerGrid = document.getElementById('plannerGrid');
 const filterBar = document.getElementById('filterBar');
@@ -64,6 +67,11 @@ const btnClearDone = document.getElementById('btnClearDone');
 const btnToggleTheme = document.getElementById('btnToggleTheme');
 const themeIcon = document.getElementById('themeIcon');
 const themeLabel = document.getElementById('themeLabel');
+
+// Navegação & Views
+const navItems = document.querySelectorAll('.nav-item');
+const viewBoard = document.getElementById('view-board');
+const viewBacklog = document.getElementById('view-backlog');
 
 // Modal de Tarefa
 const taskModal = document.getElementById('taskModal');
@@ -88,11 +96,27 @@ const newTagEmoji = document.getElementById('newTagEmoji');
 const newTagColor = document.getElementById('newTagColor');
 const closeTagModalBtn = document.getElementById('closeTagModal');
 
+// Backlog & Modal de Backlog
+const backlogList = document.getElementById('backlogList');
+const btnNewBacklog = document.getElementById('btnNewBacklog');
+const backlogModal = document.getElementById('backlogModal');
+const backlogModalTitle = document.getElementById('backlogModalTitle');
+const backlogForm = document.getElementById('backlogForm');
+const backlogIdInput = document.getElementById('backlogId');
+const backlogTitleInput = document.getElementById('backlogTitleInput');
+const backlogTagInput = document.getElementById('backlogTagInput');
+const backlogLinkInput = document.getElementById('backlogLinkInput');
+const backlogDueInput = document.getElementById('backlogDueInput');
+const backlogNoteInput = document.getElementById('backlogNoteInput');
+const btnDeleteBacklog = document.getElementById('btnDeleteBacklog');
+const closeBacklogModalBtn = document.getElementById('closeBacklogModal');
+const btnCancelBacklog = document.getElementById('btnCancelBacklog');
+
 const toastEl = document.getElementById('toast');
 let toastTimer = null;
 
 /* =========================================
-   3. FEEDBACK (TOAST) & PROGRESSO
+3. FEEDBACK (TOAST) & PROGRESSO
    ========================================= */
 function showToast(message) {
     toastEl.textContent = message;
@@ -111,7 +135,7 @@ function updateProgress() {
 }
 
 /* =========================================
-   4. RENDERIZAÇÃO (FILTROS & GRADE 24H)
+4. RENDERIZAÇÃO (FILTROS & GRADE 24H)
    ========================================= */
 function renderFilters() {
     filterBar.innerHTML = '';
@@ -234,10 +258,28 @@ function createTaskCard(task) {
     card.innerHTML = `
         <div class="flex items-start justify-between gap-1 w-full">
             <span class="font-medium break-words">${tag ? tag.emoji : '✨'} ${escapeHTML(task.title)}</span>
-            <input type="checkbox" ${task.done ? 'checked' : ''} class="mt-0.5 shrink-0 cursor-pointer accent-amber-300" title="Concluir">
+            <div class="flex items-center gap-1 shrink-0">
+                <button type="button" class="btn-duplicate" title="Duplicar tarefa">⧉</button>
+                <input type="checkbox" ${task.done ? 'checked' : ''} class="mt-0.5 cursor-pointer accent-amber-300" title="Concluir">
+            </div>
         </div>
         ${timeLabel ? `<span class="text-[10px] font-mono-num mt-1" style="color: var(--text-muted);">${timeLabel}</span>` : ''}
     `;
+
+    // Duplicar tarefa
+    const dupBtn = card.querySelector('.btn-duplicate');
+    dupBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const copy = {
+            ...task,
+            id: `task_${Date.now()}`,
+            done: false
+        };
+        state.tasks.push(copy);
+        saveState();
+        renderAll();
+        showToast('Tarefa duplicada! Arraste para o dia desejado.');
+    });
 
     // Marcar/desmarcar como concluída
     const checkbox = card.querySelector('input[type="checkbox"]');
@@ -283,7 +325,7 @@ function renderAll() {
 }
 
 /* =========================================
-   5. MODAIS (TAREFA & ETIQUETA)
+5. MODAIS (TAREFA & ETIQUETA)
    ========================================= */
 function populateSelects() {
     taskTagInput.innerHTML = state.tags
@@ -347,7 +389,7 @@ function closeTagModal() {
 }
 
 /* =========================================
-   6. EVENTOS
+6. EVENTOS (LOUSA & ETIQUETAS)
    ========================================= */
 btnNewTask.addEventListener('click', () => openTaskModal());
 btnNewTag.addEventListener('click', openTagModal);
@@ -438,8 +480,149 @@ tagForm.addEventListener('submit', (e) => {
     showToast('Etiqueta criada!');
 });
 
-const THEME_KEY = 'weekly_board_theme';
+/* =========================================
+6B. NAVEGAÇÃO & BACKLOG (SEM HORÁRIO FIXO)
+   ========================================= */
+navItems.forEach(btn => {
+    btn.addEventListener('click', () => {
+        const target = btn.dataset.view;
+        navItems.forEach(b => b.classList.toggle('active', b === btn));
+        viewBoard.classList.toggle('hidden', target !== 'board');
+        viewBoard.classList.toggle('flex', target === 'board');
+        viewBacklog.classList.toggle('hidden', target !== 'backlog');
+        viewBacklog.classList.toggle('flex', target === 'backlog');
+        if (target === 'backlog') renderBacklog();
+    });
+});
 
+function renderBacklog() {
+    backlogList.innerHTML = '';
+
+    if (!state.backlog.length) {
+        backlogList.innerHTML = `
+            <div class="cozy-panel p-6 text-center col-span-full" style="color: var(--text-muted);">
+                Nenhuma atividade no backlog ainda. Clique em <strong>+ Nova Atividade</strong> para adicionar!
+            </div>
+        `;
+        return;
+    }
+
+    state.backlog.forEach(item => {
+        const tag = getTagById(item.tagId);
+        const card = document.createElement('div');
+        card.className = `backlog-card ${item.done ? 'done' : ''}`;
+        card.style.borderLeftColor = tag ? tag.color : 'var(--accent)';
+
+        const safeLink = item.link && /^https?:\/\//i.test(item.link) ? item.link : '';
+
+        card.innerHTML = `
+            <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                    <span class="text-[11px]" style="color: var(--text-muted);">${tag ? `${tag.emoji} ${escapeHTML(tag.name)}` : '✨ Geral'}</span>
+                    <h3 class="backlog-title font-semibold text-sm break-words mt-0.5">${escapeHTML(item.title)}</h3>
+                </div>
+                <input type="checkbox" ${item.done ? 'checked' : ''} class="mt-1 cursor-pointer accent-amber-300" title="Concluir">
+            </div>
+            ${item.due ? `<span class="text-[11px] font-mono-num" style="color: var(--accent);">📅 Prazo: ${escapeHTML(item.due)}</span>` : ''}
+            ${item.note ? `<p class="text-xs break-words" style="color: var(--text-muted);">${escapeHTML(item.note)}</p>` : ''}
+            <div class="flex items-center justify-between gap-2 pt-2 mt-auto border-t" style="border-color: var(--border-warm);">
+                ${safeLink ? `<a href="${escapeHTML(safeLink)}" target="_blank" rel="noopener noreferrer" class="backlog-link">🔗 Abrir link</a>` : '<span></span>'}
+                <button type="button" class="btn-soft text-[11px] py-1 px-2 btn-edit-backlog">Editar</button>
+            </div>
+        `;
+
+        card.querySelector('input[type="checkbox"]').addEventListener('change', (e) => {
+            item.done = e.target.checked;
+            saveState();
+            renderBacklog();
+        });
+
+        card.querySelector('.btn-edit-backlog').addEventListener('click', () => openBacklogModal(item));
+        backlogList.appendChild(card);
+    });
+}
+
+function openBacklogModal(item = null) {
+    backlogTagInput.innerHTML = state.tags
+        .map(t => `<option value="${t.id}">${t.emoji} ${escapeHTML(t.name)}</option>`)
+        .join('');
+
+    if (item) {
+        backlogModalTitle.textContent = 'Editar Atividade';
+        backlogIdInput.value = item.id;
+        backlogTitleInput.value = item.title;
+        backlogTagInput.value = item.tagId;
+        backlogLinkInput.value = item.link || '';
+        backlogDueInput.value = item.due || '';
+        backlogNoteInput.value = item.note || '';
+        btnDeleteBacklog.classList.remove('hidden');
+    } else {
+        backlogModalTitle.textContent = 'Nova Atividade';
+        backlogIdInput.value = '';
+        backlogForm.reset();
+        btnDeleteBacklog.classList.add('hidden');
+    }
+
+    backlogModal.classList.remove('hidden');
+    backlogModal.classList.add('flex');
+    backlogTitleInput.focus();
+}
+
+function closeBacklogModal() {
+    backlogModal.classList.add('hidden');
+    backlogModal.classList.remove('flex');
+}
+
+btnNewBacklog.addEventListener('click', () => openBacklogModal());
+closeBacklogModalBtn.addEventListener('click', closeBacklogModal);
+btnCancelBacklog.addEventListener('click', closeBacklogModal);
+backlogModal.addEventListener('click', (e) => {
+    if (e.target === backlogModal) closeBacklogModal();
+});
+
+backlogForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const id = backlogIdInput.value;
+    const payload = {
+        title: backlogTitleInput.value.trim(),
+        tagId: backlogTagInput.value,
+        link: backlogLinkInput.value.trim(),
+        due: backlogDueInput.value.trim(),
+        note: backlogNoteInput.value.trim()
+    };
+    if (!payload.title) return;
+
+    if (id) {
+        const existing = state.backlog.find(b => b.id === id);
+        if (existing) Object.assign(existing, payload);
+        showToast('Atividade atualizada!');
+    } else {
+        state.backlog.push({
+            id: `backlog_${Date.now()}`,
+            done: false,
+            ...payload
+        });
+        showToast('Atividade adicionada ao backlog!');
+    }
+
+    saveState();
+    renderBacklog();
+    closeBacklogModal();
+});
+
+btnDeleteBacklog.addEventListener('click', () => {
+    const id = backlogIdInput.value;
+    if (!id) return;
+    state.backlog = state.backlog.filter(b => b.id !== id);
+    saveState();
+    renderBacklog();
+    closeBacklogModal();
+    showToast('Atividade excluída!');
+});
+
+/* =========================================
+6C. TEMA CLARO / ESCURO
+   ========================================= */
 function applyTheme(theme) {
     const isLight = theme === 'light';
     document.body.dataset.theme = theme;
@@ -462,7 +645,8 @@ btnToggleTheme.addEventListener('click', () => {
 });
 
 /* =========================================
-   7. INICIALIZAÇÃO
+7. INICIALIZAÇÃO
    ========================================= */
 initTheme();
 renderAll();
+renderBacklog();

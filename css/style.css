@@ -27,7 +27,7 @@
 /* =========================================
    1B. VARIÁVEIS DE TEMA CLARO (Celestial Cream)
    ========================================= */
-    body[data-theme="light"] {
+body[data-theme="light"] {
     --bg-main: #f7f3eb;
     --bg-panel: rgba(255, 252, 246, 0.85);
     --bg-panel-solid: #fffcf6;
@@ -73,7 +73,6 @@ body[data-theme="light"] .cozy-input {
 body[data-theme="light"] .btn-soft {
     background: rgba(29, 38, 66, 0.04);
 }
-
 
 /* =========================================
    2. RESET & BASE
@@ -394,4 +393,62 @@ body {
 
 ::-webkit-scrollbar-thumb:hover {
     background: rgba(229, 200, 139, 0.55);
+}
+
+/* =========================================
+   10. BACKLOG & BOTÃO DE DUPLICAR CARD
+   ========================================= */
+.backlog-card {
+    background: var(--bg-panel);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border-warm);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius-md);
+    padding: 0.9rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.backlog-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-strong);
+}
+
+.backlog-card.done {
+    opacity: 0.55;
+}
+
+.backlog-card.done .backlog-title {
+    text-decoration: line-through;
+}
+
+.backlog-link {
+    color: var(--accent);
+    font-size: 0.78rem;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.backlog-link:hover {
+    text-decoration: underline;
+}
+
+.btn-duplicate {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 0.72rem;
+    padding: 0 2px;
+    line-height: 1;
+    transition: color 0.15s ease;
+}
+
+.btn-duplicate:hover {
+    color: var(--accent);
 }
