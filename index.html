@@ -38,6 +38,7 @@
             <nav class="flex flex-row lg:flex-col gap-1.5 overflow-x-auto pb-1 lg:pb-0">
                 <button class="nav-item active" data-view="board">📅 <span>Início (Calendário)</span></button>
                 <button class="nav-item" data-view="backlog">📝 <span>Atividades (Backlog)</span></button>
+                <button class="nav-item" data-view="vision">🖼️ <span>Vision Board</span></button>
             </nav>
 
             <!-- Quote -->
@@ -91,6 +92,19 @@
             </div>
 
             <div id="backlogList" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+        </section>
+
+        <!-- VIEW 3: VISION BOARD -->
+        <section id="view-vision" class="hidden flex-col gap-3">
+            <div class="cozy-panel p-4 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-lg font-bold">Vision Board</h2>
+                    <p class="text-xs" style="color: var(--text-muted);">Inspirações, metas e referências visuais</p>
+                </div>
+                <button id="btnNewVision" class="btn-accent">+ Adicionar Imagem</button>
+            </div>
+
+            <div id="visionGrid" class="vision-grid"></div>
         </section>
 
     </main>
@@ -168,6 +182,28 @@
                         <button type="button" id="btnCancelBacklog" class="btn-soft">Cancelar</button>
                         <button type="submit" class="btn-accent">Salvar</button>
                     </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- VISION BOARD MODAL -->
+    <div id="visionModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+        <div class="cozy-panel w-full max-w-md p-5 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+                <h3 class="font-bold text-base">Adicionar ao Vision Board</h3>
+                <button id="closeVisionModal" class="btn-soft px-2 py-1 text-xs">✕</button>
+            </div>
+            <form id="visionForm" class="flex flex-col gap-3">
+                <input type="url" id="visionUrlInput" class="cozy-input" placeholder="URL da imagem (https://... opcional)">
+                <div class="flex flex-col gap-1">
+                    <label for="visionFileInput" class="text-[11px]" style="color: var(--text-muted);">Ou escolha uma imagem do seu PC:</label>
+                    <input type="file" id="visionFileInput" accept="image/*" class="cozy-input text-xs">
+                </div>
+                <input type="text" id="visionCaptionInput" class="cozy-input" placeholder="Legenda / meta (opcional)">
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" id="btnCancelVision" class="btn-soft">Cancelar</button>
+                    <button type="submit" class="btn-accent">Adicionar</button>
                 </div>
             </form>
         </div>
