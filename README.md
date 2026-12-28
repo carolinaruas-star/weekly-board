@@ -13,12 +13,14 @@ Aplicação web estática para organização semanal, construída com HTML, CSS 
 
 ## Funcionalidades Planejadas
 
-- [ ] Grade semanal de domingo a domingo com blocos de horário (07:00 às 07:00)
+- [X] Grade semanal de domingo a domingo com blocos de horário (07:00 às 07:00)
 - [ ] Lista de atividades (backlog) sem horário fixo com links clicáveis
 - [ ] Cards com *drag-and-drop*, tags coloridas personalizadas, filtros e duplicação
-- [ ] Blocos de múltiplas horas, acompanhamento de conclusão e notas rápidas
+- [X] Blocos de múltiplas horas, acompanhamento de conclusão e notas rápidas
 - [ ] Exportação e importação de backup em formato JSON
 - [ ] Aba de *Vision Board* personalizável
+- [ ] Aba com temas pré-definidos
+- [X] Opção tema escuro/claro
 
 ---
 
