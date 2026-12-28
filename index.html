@@ -41,6 +41,17 @@
                 <button class="nav-item" data-view="vision">🖼️ <span>Vision Board</span></button>
             </nav>
 
+            <!-- Backup JSON -->
+            <div class="flex flex-col gap-1.5 pt-2 border-t" style="border-color: var(--border-warm);">
+                <button id="btnExportJson" class="btn-soft w-full flex items-center justify-center gap-2 text-xs">
+                    💾 <span>Exportar Backup</span>
+                </button>
+                <button id="btnImportJson" class="btn-soft w-full flex items-center justify-center gap-2 text-xs">
+                    📂 <span>Importar Backup</span>
+                </button>
+                <input type="file" id="importJsonInput" accept="application/json,.json" class="hidden">
+            </div>
+
             <!-- Quote -->
             <div class="hidden lg:block pt-3 border-t text-center" style="border-color: var(--border-warm);">
                 <p class="text-[11px] italic" style="color: var(--text-muted);">“Um bloco por vez, com calma e café quente.”</p>

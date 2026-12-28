@@ -126,6 +126,11 @@ const visionCaptionInput = document.getElementById('visionCaptionInput');
 const closeVisionModalBtn = document.getElementById('closeVisionModal');
 const btnCancelVision = document.getElementById('btnCancelVision');
 
+// Backup JSON
+const btnExportJson = document.getElementById('btnExportJson');
+const btnImportJson = document.getElementById('btnImportJson');
+const importJsonInput = document.getElementById('importJsonInput');
+
 const toastEl = document.getElementById('toast');
 let toastTimer = null;
 
@@ -746,6 +751,70 @@ btnToggleTheme.addEventListener('click', () => {
     localStorage.setItem(THEME_KEY, nextTheme);
     applyTheme(nextTheme);
     showToast(nextTheme === 'light' ? 'Tema claro ativado!' : 'Tema escuro ativado!');
+});
+
+/* =========================================
+6D. BACKUP & RESTAURAÇÃO (JSON)
+   ========================================= */
+btnExportJson.addEventListener('click', () => {
+    const backupData = {
+        exportedAt: new Date().toISOString(),
+        theme: localStorage.getItem(THEME_KEY) || 'dark',
+        data: state
+    };
+
+    const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `weekly-board-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+
+    showToast('Backup JSON exportado!');
+});
+
+btnImportJson.addEventListener('click', () => {
+    importJsonInput.value = '';
+    importJsonInput.click();
+});
+
+importJsonInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+        try {
+            const parsed = JSON.parse(reader.result);
+            const imported = parsed.data || parsed;
+
+            state = {
+                tags: Array.isArray(imported.tags) && imported.tags.length ? imported.tags : [...DEFAULT_TAGS],
+                tasks: Array.isArray(imported.tasks) ? imported.tasks : [],
+                backlog: Array.isArray(imported.backlog) ? imported.backlog : [],
+                visionBoard: Array.isArray(imported.visionBoard) ? imported.visionBoard : []
+            };
+
+            saveState();
+
+            if (parsed.theme === 'light' || parsed.theme === 'dark') {
+                localStorage.setItem(THEME_KEY, parsed.theme);
+                applyTheme(parsed.theme);
+            }
+
+            renderAll();
+            renderBacklog();
+            renderVisionBoard();
+            showToast('Backup restaurado com sucesso!');
+        } catch (err) {
+            console.error(err);
+            showToast('Arquivo JSON inválido!');
+        }
+    };
+    reader.readAsText(file);
 });
 
 /* =========================================
