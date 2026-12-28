@@ -17,7 +17,7 @@
     <!-- SIDEBAR -->
     <aside class="w-full lg:w-64 shrink-0 p-3 lg:p-4">
         <div class="cozy-panel p-4 flex flex-col gap-4 lg:sticky lg:top-4">
-            <!-- Brand + Mascote Gatinhos -->
+            <!-- Brand + Mascote Coruja -->
             <div class="flex items-center gap-3">
                 <div class="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 overflow-hidden" style="border: 1px solid var(--border-warm);">
                     <img src="assets/images/coruja.png" alt="Coruja" class="w-full h-full object-cover">
@@ -37,6 +37,7 @@
             <!-- Navigation -->
             <nav class="flex flex-row lg:flex-col gap-1.5 overflow-x-auto pb-1 lg:pb-0">
                 <button class="nav-item active" data-view="board">📅 <span>Início (Calendário)</span></button>
+                <button class="nav-item" data-view="backlog">📝 <span>Atividades (Backlog)</span></button>
             </nav>
 
             <!-- Quote -->
@@ -55,7 +56,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
                         <h2 class="text-lg font-bold">Calendário</h2>
-                        <p class="text-xs" style="color: var(--text-muted);">Agenda Semanal • 24hrs </p>
+                        <p class="text-xs" style="color: var(--text-muted);">Agenda Semanal • 24hrs</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <button id="btnNewTask" class="btn-accent">+ Nova Tarefa</button>
@@ -77,6 +78,19 @@
             <div class="board-scroll">
                 <div id="plannerGrid" class="planner-grid"></div>
             </div>
+        </section>
+
+        <!-- VIEW 2: BACKLOG DE ATIVIDADES (SEM HORÁRIO FIXO) -->
+        <section id="view-backlog" class="hidden flex-col gap-3">
+            <div class="cozy-panel p-4 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-lg font-bold">Atividades (Backlog)</h2>
+                    <p class="text-xs" style="color: var(--text-muted);">Lista sem horário fixo • links clicáveis e prazos</p>
+                </div>
+                <button id="btnNewBacklog" class="btn-accent">+ Nova Atividade</button>
+            </div>
+
+            <div id="backlogList" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
         </section>
 
     </main>
@@ -102,7 +116,7 @@
                         <option value="4">4h</option>
                         <option value="5">5h</option>
                         <option value="6">6h</option>
-                 </select>
+                    </select>
                 </div>
                 <textarea id="taskNoteInput" rows="2" class="cozy-input" placeholder="Anotações (opcional)"></textarea>
                 <div class="flex items-center justify-between pt-2">
@@ -129,6 +143,31 @@
                 <div class="flex justify-end gap-2">
                     <button type="button" id="closeTagModal" class="btn-soft">Cancelar</button>
                     <button type="submit" class="btn-accent">Criar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- BACKLOG MODAL -->
+    <div id="backlogModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+        <div class="cozy-panel w-full max-w-md p-5 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+                <h3 id="backlogModalTitle" class="font-bold text-base">Nova Atividade</h3>
+                <button id="closeBacklogModal" class="btn-soft px-2 py-1 text-xs">✕</button>
+            </div>
+            <form id="backlogForm" class="flex flex-col gap-3">
+                <input type="hidden" id="backlogId">
+                <input type="text" id="backlogTitleInput" class="cozy-input" placeholder="Título (ex: Projeto Python SENAI)" required>
+                <select id="backlogTagInput" class="cozy-input"></select>
+                <input type="url" id="backlogLinkInput" class="cozy-input" placeholder="Link da plataforma (https://... opcional)">
+                <input type="text" id="backlogDueInput" class="cozy-input" placeholder="Prazo (ex: 25/01 ou Fevereiro - opcional)">
+                <textarea id="backlogNoteInput" rows="2" class="cozy-input" placeholder="Detalhes rápidos (opcional)"></textarea>
+                <div class="flex items-center justify-between pt-2">
+                    <button type="button" id="btnDeleteBacklog" class="btn-soft text-xs hidden">🗑️ Excluir</button>
+                    <div class="flex gap-2 ml-auto">
+                        <button type="button" id="btnCancelBacklog" class="btn-soft">Cancelar</button>
+                        <button type="submit" class="btn-accent">Salvar</button>
+                    </div>
                 </div>
             </form>
         </div>
