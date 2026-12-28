@@ -531,3 +531,100 @@ body {
 .vision-card:hover .vision-delete-btn {
     opacity: 1;
 }
+
+/* =========================================
+12. GALERIA DE TEMAS
+   ========================================= */
+body[data-theme="matcha"] {
+    --bg-main: #eef3ea;
+    --bg-panel: rgba(248, 251, 245, 0.88);
+    --bg-panel-solid: #f8fbf5;
+    --bg-cell: rgba(54, 79, 53, 0.03);
+    --bg-cell-hover: rgba(107, 144, 102, 0.12);
+    --border-warm: rgba(92, 124, 88, 0.28);
+    --border-strong: rgba(92, 124, 88, 0.55);
+    --text-main: #253324;
+    --text-muted: #5b6d5a;
+    --accent: #5e8458;
+    --accent-hover: #4b6d46;
+    --accent-text: #f8fbf5;
+    background: radial-gradient(circle at top right, #dce8d4 0%, var(--bg-main) 55%, #e6efe0 100%);
+}
+
+body[data-theme="matcha"] .grid-header-cell {
+    background: rgba(248, 251, 245, 0.96);
+}
+
+body[data-theme="matcha"] .grid-hour-cell {
+    background: rgba(54, 79, 53, 0.04);
+    border-bottom-color: rgba(54, 79, 53, 0.08);
+}
+
+body[data-theme="matcha"] .grid-slot-cell {
+    border-right-color: rgba(54, 79, 53, 0.07);
+    border-bottom-color: rgba(54, 79, 53, 0.07);
+}
+
+body[data-theme="matcha"] .task-card {
+    background: rgba(248, 251, 245, 0.96);
+}
+
+body[data-theme="matcha"] .cozy-input {
+    background: #ffffff;
+}
+
+body[data-theme="matcha"] .btn-soft {
+    background: rgba(54, 79, 53, 0.04);
+}
+
+body[data-theme="lavender"] {
+    --bg-main: #161326;
+    --bg-panel: rgba(29, 24, 48, 0.78);
+    --bg-panel-solid: #1d1830;
+    --bg-cell: rgba(255, 255, 255, 0.03);
+    --bg-cell-hover: rgba(196, 167, 231, 0.1);
+    --border-warm: rgba(196, 167, 231, 0.22);
+    --border-strong: rgba(196, 167, 231, 0.45);
+    --text-main: #f3effa;
+    --text-muted: #a69cc2;
+    --accent: #c4a7e7;
+    --accent-hover: #d8c3f2;
+    --accent-text: #161326;
+    background: radial-gradient(circle at top right, #2a2146 0%, var(--bg-main) 55%, #0e0b18 100%);
+}
+
+.theme-preset-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 0.65rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-warm);
+    background: var(--bg-cell);
+    color: var(--text-main);
+    cursor: pointer;
+    text-align: left;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.theme-preset-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+}
+
+.theme-preset-card.active {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+}
+
+.theme-swatches {
+    display: flex;
+    gap: 0.3rem;
+}
+
+.theme-swatch {
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(127, 127, 127, 0.35);
+}

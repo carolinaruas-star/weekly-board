@@ -3,6 +3,7 @@
    ========================================= */
 const STORAGE_KEY = 'weekly_board_data_v1';
 const THEME_KEY = 'weekly_board_theme';
+const WALLPAPER_KEY = 'weekly_board_wallpaper';
 
 const DAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 // 24h começando às 07:00 e indo até 06:00 (fechando o ciclo 07:00–07:00)
@@ -13,6 +14,13 @@ const DEFAULT_TAGS = [
     { id: 'projeto', name: 'Projetos', emoji: '💻', color: '#e5c88b' },
     { id: 'bem-estar', name: 'Bem-estar', emoji: '🌿', color: '#9ece6a' },
     { id: 'pessoal', name: 'Pessoal', emoji: '✨', color: '#bb9af7' }
+];
+
+const THEME_PRESETS = [
+    { id: 'dark', name: 'Celestial Night', colors: ['#0b1021', '#121930', '#e5c88b'] },
+    { id: 'light', name: 'Celestial Cream', colors: ['#f7f3eb', '#fffcf6', '#b88e3e'] },
+    { id: 'matcha', name: 'Matcha Botanical', colors: ['#eef3ea', '#f8fbf5', '#5e8458'] },
+    { id: 'lavender', name: 'Lavender Dusk', colors: ['#161326', '#1d1830', '#c4a7e7'] }
 ];
 
 let state = loadState();
@@ -70,11 +78,28 @@ const btnToggleTheme = document.getElementById('btnToggleTheme');
 const themeIcon = document.getElementById('themeIcon');
 const themeLabel = document.getElementById('themeLabel');
 
+// Galeria de Temas & Wallpaper
+const btnOpenThemes = document.getElementById('btnOpenThemes');
+const themesModal = document.getElementById('themesModal');
+const closeThemesModalBtn = document.getElementById('closeThemesModal');
+const themePresetsEl = document.getElementById('themePresets');
+const wallpaperLayer = document.getElementById('wallpaperLayer');
+const wallpaperUrlInput = document.getElementById('wallpaperUrlInput');
+const wallpaperFileInput = document.getElementById('wallpaperFileInput');
+const wallpaperOpacityInput = document.getElementById('wallpaperOpacity');
+const btnSaveWallpaper = document.getElementById('btnSaveWallpaper');
+const btnClearWallpaper = document.getElementById('btnClearWallpaper');
+
 // Navegação & Views
 const navItems = document.querySelectorAll('.nav-item');
 const viewBoard = document.getElementById('view-board');
 const viewBacklog = document.getElementById('view-backlog');
 const viewVision = document.getElementById('view-vision');
+
+// Backup JSON
+const btnExportJson = document.getElementById('btnExportJson');
+const btnImportJson = document.getElementById('btnImportJson');
+const importJsonInput = document.getElementById('importJsonInput');
 
 // Modal de Tarefa
 const taskModal = document.getElementById('taskModal');
@@ -728,7 +753,7 @@ visionForm.addEventListener('submit', (e) => {
 6C. TEMA CLARO / ESCURO
    ========================================= */
 function applyTheme(theme) {
-    const isLight = theme === 'light';
+    const isLight = theme === 'light' || theme === 'matcha';
     document.body.dataset.theme = theme;
     if (themeIcon && themeLabel) {
         themeIcon.textContent = isLight ? '🌙' : '☀️';
@@ -742,16 +767,181 @@ function initTheme() {
 }
 
 btnToggleTheme.addEventListener('click', () => {
-    const nextTheme = document.body.dataset.theme === 'light' ? 'dark' : 'light';
+    const current = document.body.dataset.theme;
+    const isLight = current === 'light' || current === 'matcha';
+    const nextTheme = isLight ? 'dark' : 'light';
     localStorage.setItem(THEME_KEY, nextTheme);
     applyTheme(nextTheme);
     showToast(nextTheme === 'light' ? 'Tema claro ativado!' : 'Tema escuro ativado!');
 });
 
 /* =========================================
+6D. BACKUP & RESTAURAÇÃO (JSON)
+   ========================================= */
+btnExportJson.addEventListener('click', () => {
+    const backupData = {
+        exportedAt: new Date().toISOString(),
+        theme: localStorage.getItem(THEME_KEY) || 'dark',
+        data: state
+    };
+
+    const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `weekly-board-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+
+    showToast('Backup JSON exportado!');
+});
+
+btnImportJson.addEventListener('click', () => {
+    importJsonInput.value = '';
+    importJsonInput.click();
+});
+
+importJsonInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+        try {
+            const parsed = JSON.parse(reader.result);
+            const imported = parsed.data || parsed;
+
+            state = {
+                tags: Array.isArray(imported.tags) && imported.tags.length ? imported.tags : [...DEFAULT_TAGS],
+                tasks: Array.isArray(imported.tasks) ? imported.tasks : [],
+                backlog: Array.isArray(imported.backlog) ? imported.backlog : [],
+                visionBoard: Array.isArray(imported.visionBoard) ? imported.visionBoard : []
+            };
+
+            saveState();
+
+            if (parsed.theme) {
+                localStorage.setItem(THEME_KEY, parsed.theme);
+                applyTheme(parsed.theme);
+            }
+
+            renderAll();
+            renderBacklog();
+            renderVisionBoard();
+            showToast('Backup restaurado com sucesso!');
+        } catch (err) {
+            console.error(err);
+            showToast('Arquivo JSON inválido!');
+        }
+    };
+    reader.readAsText(file);
+});
+
+/* =========================================
+6E. GALERIA DE TEMAS & WALLPAPER
+   ========================================= */
+function renderThemePresets() {
+    const current = document.body.dataset.theme || 'dark';
+    themePresetsEl.innerHTML = THEME_PRESETS.map(p => `
+        <button type="button" class="theme-preset-card ${current === p.id ? 'active' : ''}" data-preset="${p.id}">
+            <span class="text-xs font-semibold">${p.name}</span>
+            <div class="theme-swatches">
+                ${p.colors.map(c => `<span class="theme-swatch" style="background: ${c};"></span>`).join('')}
+            </div>
+        </button>
+    `).join('');
+
+    themePresetsEl.querySelectorAll('.theme-preset-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const preset = btn.dataset.preset;
+            localStorage.setItem(THEME_KEY, preset);
+            applyTheme(preset);
+            renderThemePresets();
+            showToast(`Tema ${THEME_PRESETS.find(t => t.id === preset).name} aplicado!`);
+        });
+    });
+}
+
+function applyWallpaper(src, opacity = 0.25) {
+    if (src) {
+        wallpaperLayer.style.backgroundImage = `url("${src}")`;
+        wallpaperLayer.style.opacity = opacity;
+    } else {
+        wallpaperLayer.style.backgroundImage = '';
+    }
+}
+
+function initWallpaper() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(WALLPAPER_KEY) || 'null');
+        if (saved && saved.src) {
+            applyWallpaper(saved.src, saved.opacity ?? 0.25);
+            wallpaperOpacityInput.value = saved.opacity ?? 0.25;
+        }
+    } catch {}
+}
+
+btnOpenThemes.addEventListener('click', () => {
+    renderThemePresets();
+    themesModal.classList.remove('hidden');
+    themesModal.classList.add('flex');
+});
+
+closeThemesModalBtn.addEventListener('click', () => {
+    themesModal.classList.add('hidden');
+    themesModal.classList.remove('flex');
+});
+
+themesModal.addEventListener('click', (e) => {
+    if (e.target === themesModal) {
+        themesModal.classList.add('hidden');
+        themesModal.classList.remove('flex');
+    }
+});
+
+wallpaperOpacityInput.addEventListener('input', () => {
+    wallpaperLayer.style.opacity = wallpaperOpacityInput.value;
+});
+
+btnSaveWallpaper.addEventListener('click', () => {
+    const url = wallpaperUrlInput.value.trim();
+    const file = wallpaperFileInput.files[0];
+    const opacity = Number(wallpaperOpacityInput.value) || 0.25;
+
+    const persist = (src) => {
+        localStorage.setItem(WALLPAPER_KEY, JSON.stringify({ src, opacity }));
+        applyWallpaper(src, opacity);
+        showToast('Wallpaper aplicado!');
+    };
+
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = () => persist(reader.result);
+        reader.readAsDataURL(file);
+    } else if (url && /^https?:\/\//i.test(url)) {
+        persist(url);
+    } else {
+        const saved = JSON.parse(localStorage.getItem(WALLPAPER_KEY) || 'null');
+        if (saved && saved.src) persist(saved.src);
+        else showToast('Informe uma URL ou escolha uma imagem.');
+    }
+});
+
+btnClearWallpaper.addEventListener('click', () => {
+    localStorage.removeItem(WALLPAPER_KEY);
+    wallpaperUrlInput.value = '';
+    wallpaperFileInput.value = '';
+    applyWallpaper('', 0.25);
+    showToast('Wallpaper removido!');
+});
+
+/* =========================================
 7. INICIALIZAÇÃO
    ========================================= */
 initTheme();
+initWallpaper();
 renderAll();
 renderBacklog();
 renderVisionBoard();
