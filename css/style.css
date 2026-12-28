@@ -237,14 +237,12 @@ body {
 }
 
 .grid-slot-cell {
-    min-height: 54px;
-    padding: 0.25rem;
+    position: relative;
+    height: 54px; /* altura fixa para os blocos de múltiplas horas encaixarem */
+    padding: 0;
     border-right: 1px solid rgba(255, 255, 255, 0.05);
     border-bottom: 1px solid rgba(255, 255, 255, 0.05);
     background: var(--bg-cell);
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
     transition: background 0.15s ease;
     cursor: pointer;
 }
@@ -260,24 +258,33 @@ body {
 }
 
 /* =========================================
-   7. CARDS DE TAREFA (Prontos para o JS)
+   7. CARDS DE TAREFA (Preenchem o bloco)
    ========================================= */
 .task-card {
-    padding: 0.35rem 0.5rem;
+    position: absolute;
+    inset: 2px;
+    bottom: auto;
+    z-index: 2;
+    padding: 0.4rem 0.55rem;
     border-radius: var(--radius-sm);
-    font-size: 0.74rem;
+    font-size: 0.76rem;
     line-height: 1.25;
-    background: rgba(18, 25, 48, 0.9);
+    background: rgba(18, 25, 48, 0.94);
     border: 1px solid var(--border-warm);
     border-left: 3px solid var(--accent);
     color: var(--text-main);
     cursor: grab;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    overflow: hidden;
     transition: transform 0.15s ease, opacity 0.15s ease;
 }
 
 .task-card:hover {
     transform: translateY(-1px);
     border-color: var(--border-strong);
+    z-index: 4;
 }
 
 .task-card.done {

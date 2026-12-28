@@ -86,9 +86,17 @@
                 <input type="hidden" id="taskId">
                 <input type="text" id="taskTitleInput" class="cozy-input" placeholder="Nome da atividade" required>
                 <select id="taskTagInput" class="cozy-input"></select>
-                <div class="grid grid-cols-2 gap-2">
+                <div class="grid grid-cols-3 gap-2">
                     <select id="taskDayInput" class="cozy-input"></select>
                     <select id="taskHourInput" class="cozy-input"></select>
+                    <select id="taskDurationInput" class="cozy-input" title="Duração do bloco">
+                        <option value="1">1h</option>
+                        <option value="2">2h</option>
+                        <option value="3">3h</option>
+                        <option value="4">4h</option>
+                        <option value="5">5h</option>
+                        <option value="6">6h</option>
+                 </select>
                 </div>
                 <textarea id="taskNoteInput" rows="2" class="cozy-input" placeholder="Anotações (opcional)"></textarea>
                 <div class="flex items-center justify-between pt-2">
