@@ -1,5 +1,5 @@
 /* =========================================
-   1. VARIÁVEIS DE TEMA (Celestial Night)
+1. VARIÁVEIS DE TEMA (Celestial Night)
    ========================================= */
 :root {
     --bg-main: #0b1021;
@@ -75,7 +75,7 @@ body[data-theme="light"] .btn-soft {
 }
 
 /* =========================================
-   2. RESET & BASE
+2. RESET & BASE
    ========================================= */
 * {
     box-sizing: border-box;
@@ -114,7 +114,7 @@ body {
 }
 
 /* =========================================
-   3. PAINÉIS (Glassmorphism) & SIDEBAR
+3. PAINÉIS (Glassmorphism) & SIDEBAR
    ========================================= */
 .cozy-panel {
     background: var(--bg-panel);
@@ -153,7 +153,7 @@ body {
 }
 
 /* =========================================
-   4. BOTÕES E INPUTS
+4. BOTÕES E INPUTS
    ========================================= */
 .btn-accent {
     background: var(--accent);
@@ -212,7 +212,7 @@ body {
 }
 
 /* =========================================
-   5. FILTROS (Etiquetas)
+5. FILTROS (Etiquetas)
    ========================================= */
 .filter-chip {
     display: inline-flex;
@@ -241,7 +241,7 @@ body {
 }
 
 /* =========================================
-   6. GRADE SEMANAL 24H
+6. GRADE SEMANAL 24H
    ========================================= */
 .board-scroll {
     overflow-x: auto;
@@ -308,7 +308,7 @@ body {
 }
 
 /* =========================================
-   7. CARDS DE TAREFA (Preenchem o bloco)
+7. CARDS DE TAREFA (Preenchem o bloco)
    ========================================= */
 .task-card {
     position: absolute;
@@ -343,7 +343,7 @@ body {
 }
 
 /* =========================================
-   8. MODAL & TOAST
+8. MODAL & TOAST
    ========================================= */
 .modal-backdrop {
     background: rgba(7, 10, 21, 0.72);
@@ -375,7 +375,7 @@ body {
 }
 
 /* =========================================
-   9. SCROLLBAR DISCRETA
+9. SCROLLBAR DISCRETA
    ========================================= */
 ::-webkit-scrollbar {
     width: 8px;
@@ -396,7 +396,7 @@ body {
 }
 
 /* =========================================
-   10. BACKLOG & BOTÃO DE DUPLICAR CARD
+10. BACKLOG & BOTÃO DE DUPLICAR CARD
    ========================================= */
 .backlog-card {
     background: var(--bg-panel);
@@ -451,4 +451,83 @@ body {
 
 .btn-duplicate:hover {
     color: var(--accent);
+}
+
+/* =========================================
+11. VISION BOARD
+   ========================================= */
+.vision-grid {
+    columns: 1 260px;
+    column-gap: 0.9rem;
+}
+
+@media (min-width: 640px) {
+    .vision-grid {
+        columns: 2;
+    }
+}
+
+@media (min-width: 1024px) {
+    .vision-grid {
+        columns: 3;
+    }
+}
+
+@media (min-width: 1280px) {
+    .vision-grid {
+        columns: 4;
+    }
+}
+
+.vision-card {
+    break-inside: avoid;
+    margin-bottom: 0.9rem;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-warm);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    position: relative;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.vision-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-strong);
+}
+
+.vision-card img {
+    width: 100%;
+    height: auto;
+    display: block;
+    object-fit: cover;
+}
+
+.vision-caption {
+    padding: 0.55rem 0.7rem;
+    font-size: 0.76rem;
+    color: var(--text-main);
+    border-top: 1px solid var(--border-warm);
+}
+
+.vision-delete-btn {
+    position: absolute;
+    top: 0.45rem;
+    right: 0.45rem;
+    background: rgba(11, 16, 33, 0.78);
+    color: var(--accent);
+    border: 1px solid var(--border-warm);
+    border-radius: 999px;
+    width: 26px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+
+.vision-card:hover .vision-delete-btn {
+    opacity: 1;
 }

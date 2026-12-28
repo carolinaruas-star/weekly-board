@@ -27,7 +27,8 @@ function loadState() {
             return {
                 tags: Array.isArray(parsed.tags) && parsed.tags.length ? parsed.tags : [...DEFAULT_TAGS],
                 tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
-                backlog: Array.isArray(parsed.backlog) ? parsed.backlog : []
+                backlog: Array.isArray(parsed.backlog) ? parsed.backlog : [],
+                visionBoard: Array.isArray(parsed.visionBoard) ? parsed.visionBoard : []
             };
         }
     } catch (err) {
@@ -36,7 +37,8 @@ function loadState() {
     return {
         tags: [...DEFAULT_TAGS],
         tasks: [],
-        backlog: []
+        backlog: [],
+        visionBoard: []
     };
 }
 
@@ -72,6 +74,7 @@ const themeLabel = document.getElementById('themeLabel');
 const navItems = document.querySelectorAll('.nav-item');
 const viewBoard = document.getElementById('view-board');
 const viewBacklog = document.getElementById('view-backlog');
+const viewVision = document.getElementById('view-vision');
 
 // Modal de Tarefa
 const taskModal = document.getElementById('taskModal');
@@ -111,6 +114,17 @@ const backlogNoteInput = document.getElementById('backlogNoteInput');
 const btnDeleteBacklog = document.getElementById('btnDeleteBacklog');
 const closeBacklogModalBtn = document.getElementById('closeBacklogModal');
 const btnCancelBacklog = document.getElementById('btnCancelBacklog');
+
+// Vision Board & Modal
+const visionGrid = document.getElementById('visionGrid');
+const btnNewVision = document.getElementById('btnNewVision');
+const visionModal = document.getElementById('visionModal');
+const visionForm = document.getElementById('visionForm');
+const visionUrlInput = document.getElementById('visionUrlInput');
+const visionFileInput = document.getElementById('visionFileInput');
+const visionCaptionInput = document.getElementById('visionCaptionInput');
+const closeVisionModalBtn = document.getElementById('closeVisionModal');
+const btnCancelVision = document.getElementById('btnCancelVision');
 
 const toastEl = document.getElementById('toast');
 let toastTimer = null;
@@ -487,11 +501,18 @@ navItems.forEach(btn => {
     btn.addEventListener('click', () => {
         const target = btn.dataset.view;
         navItems.forEach(b => b.classList.toggle('active', b === btn));
+
         viewBoard.classList.toggle('hidden', target !== 'board');
         viewBoard.classList.toggle('flex', target === 'board');
+
         viewBacklog.classList.toggle('hidden', target !== 'backlog');
         viewBacklog.classList.toggle('flex', target === 'backlog');
+
+        viewVision.classList.toggle('hidden', target !== 'vision');
+        viewVision.classList.toggle('flex', target === 'vision');
+
         if (target === 'backlog') renderBacklog();
+        if (target === 'vision') renderVisionBoard();
     });
 });
 
@@ -621,6 +642,89 @@ btnDeleteBacklog.addEventListener('click', () => {
 });
 
 /* =========================================
+6B2. VISION BOARD
+   ========================================= */
+function renderVisionBoard() {
+    visionGrid.innerHTML = '';
+
+    if (!state.visionBoard.length) {
+        visionGrid.innerHTML = `
+            <div class="cozy-panel p-6 text-center" style="color: var(--text-muted); column-span: all;">
+                Seu Vision Board está em branco. Clique em <strong>+ Adicionar Imagem</strong> para começar!
+            </div>
+        `;
+        return;
+    }
+
+    state.visionBoard.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'vision-card';
+        card.innerHTML = `
+            <button type="button" class="vision-delete-btn" title="Remover imagem">✕</button>
+            <img src="${item.src}" alt="${escapeHTML(item.caption || 'Inspiração')}">
+            ${item.caption ? `<div class="vision-caption">${escapeHTML(item.caption)}</div>` : ''}
+        `;
+
+        card.querySelector('.vision-delete-btn').addEventListener('click', () => {
+            state.visionBoard = state.visionBoard.filter(v => v.id !== item.id);
+            saveState();
+            renderVisionBoard();
+            showToast('Imagem removida!');
+        });
+
+        visionGrid.appendChild(card);
+    });
+}
+
+function openVisionModal() {
+    visionForm.reset();
+    visionModal.classList.remove('hidden');
+    visionModal.classList.add('flex');
+    visionUrlInput.focus();
+}
+
+function closeVisionModal() {
+    visionModal.classList.add('hidden');
+    visionModal.classList.remove('flex');
+}
+
+btnNewVision.addEventListener('click', openVisionModal);
+closeVisionModalBtn.addEventListener('click', closeVisionModal);
+btnCancelVision.addEventListener('click', closeVisionModal);
+visionModal.addEventListener('click', (e) => {
+    if (e.target === visionModal) closeVisionModal();
+});
+
+visionForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const url = visionUrlInput.value.trim();
+    const file = visionFileInput.files[0];
+    const caption = visionCaptionInput.value.trim();
+
+    const saveItem = (src) => {
+        state.visionBoard.push({
+            id: `vision_${Date.now()}`,
+            src,
+            caption
+        });
+        saveState();
+        renderVisionBoard();
+        closeVisionModal();
+        showToast('Imagem adicionada ao Vision Board!');
+    };
+
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = () => saveItem(reader.result);
+        reader.readAsDataURL(file);
+    } else if (url && /^https?:\/\//i.test(url)) {
+        saveItem(url);
+    } else {
+        showToast('Informe uma URL válida ou selecione uma imagem.');
+    }
+});
+
+/* =========================================
 6C. TEMA CLARO / ESCURO
    ========================================= */
 function applyTheme(theme) {
@@ -650,3 +754,4 @@ btnToggleTheme.addEventListener('click', () => {
 initTheme();
 renderAll();
 renderBacklog();
+renderVisionBoard();
