@@ -13,14 +13,15 @@ Aplicação web estática para organização semanal, construída com HTML, CSS 
 
 ## Funcionalidades Planejadas
 
-- [X] Grade semanal de domingo a domingo com blocos de horário (07:00 às 07:00)
-- [x] Lista de atividades (backlog) sem horário fixo com links clicáveis
-- [x] Cards com *drag-and-drop*, tags coloridas personalizadas, filtros e duplicação
+- [X] Grade semanal de domingo a domingo com blocos de horário (07:00 às 07:00), navegação entre semanas com datas reais e destaque do dia atual
+- [X] Lista de atividades (backlog) sem horário fixo com links clicáveis
+- [X] Cards com *drag-and-drop*, tags coloridas personalizadas (criar e remover), fundo colorido pela etiqueta, filtros e duplicação
 - [X] Blocos de múltiplas horas, acompanhamento de conclusão e notas rápidas
 - [X] Exportação e importação de backup em formato JSON
 - [X] Aba de *Vision Board* personalizável
 - [X] Aba com temas pré-definidos
 - [X] Opção tema escuro/claro
+- [ ] Tela de Início (Dashboard) separada do Calendário com resumo da semana e widgets
 
 ---
 
@@ -37,3 +38,8 @@ weekly-board/
 │   └── app.js
 └── assets/
     └── images/
+```
+
+---
+
+<p align="center">Desenvolvido por Carolina Ruas</p>
