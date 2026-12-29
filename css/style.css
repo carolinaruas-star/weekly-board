@@ -3,7 +3,7 @@
    ========================================= */
 :root {
     --bg-main: #0b1021;
-    --bg-panel: rgba(18, 25, 48, 0.72);
+    --bg-panel-rgb: 18, 25, 48;
     --bg-panel-solid: #121930;
     --bg-cell: rgba(255, 255, 255, 0.03);
     --bg-cell-hover: rgba(229, 200, 139, 0.08);
@@ -15,7 +15,7 @@
     --text-main: #f4eee1;
     --text-muted: #9aa6c4;
 
-    --accent: #e5c88b;        /* Dourado celestial */
+    --accent: #e5c88b;
     --accent-hover: #f0d9a3;
     --accent-text: #0b1021;
 
@@ -30,7 +30,7 @@
    ========================================= */
 body[data-theme="light"] {
     --bg-main: #f7f3eb;
-    --bg-panel: rgba(255, 252, 246, 0.85);
+    --bg-panel-rgb: 255, 252, 246;
     --bg-panel-solid: #fffcf6;
     --bg-cell: rgba(26, 36, 71, 0.025);
     --bg-cell-hover: rgba(184, 142, 62, 0.10);
@@ -41,7 +41,7 @@ body[data-theme="light"] {
     --text-main: #1d2642;
     --text-muted: #5c6784;
 
-    --accent: #b88e3e;        /* Dourado queimado com bom contraste no claro */
+    --accent: #b88e3e;
     --accent-hover: #a0792f;
     --accent-text: #fffcf6;
 
@@ -50,7 +50,7 @@ body[data-theme="light"] {
 }
 
 body[data-theme="light"] .grid-header-cell {
-    background: rgba(255, 252, 246, 0.96);
+    background: rgba(255, 252, 246, calc(var(--panel-alpha, 0.72) + 0.12));
 }
 
 body[data-theme="light"] .grid-hour-cell {
@@ -64,11 +64,11 @@ body[data-theme="light"] .grid-slot-cell {
 }
 
 body[data-theme="light"] .cozy-input {
-    background: #ffffff;
+    background: rgba(255, 255, 255, 0.85);
 }
 
 body[data-theme="light"] .btn-soft {
-    background: rgba(29, 38, 66, 0.04);
+    background: rgba(29, 38, 66, 0.05);
 }
 
 /* =========================================
@@ -114,9 +114,9 @@ body {
 3. PAINÉIS (Glassmorphism) & SIDEBAR
    ========================================= */
 .cozy-panel {
-    background: color-mix(in srgb, var(--bg-panel-solid) calc(var(--panel-alpha, 0.72) * 100%), transparent);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    background: rgba(var(--bg-panel-rgb), var(--panel-alpha, 0.72));
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     border: 1px solid var(--border-warm);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-soft);
@@ -140,12 +140,12 @@ body {
 
 .nav-item:hover {
     color: var(--text-main);
-    background: rgba(255, 255, 255, 0.05);
+    background: rgba(255, 255, 255, 0.08);
 }
 
 .nav-item.active {
     color: var(--accent);
-    background: rgba(229, 200, 139, 0.12);
+    background: rgba(229, 200, 139, 0.14);
     border-color: var(--border-warm);
 }
 
@@ -170,7 +170,7 @@ body {
 }
 
 .btn-soft {
-    background: rgba(255, 255, 255, 0.05);
+    background: rgba(255, 255, 255, 0.06);
     color: var(--text-main);
     font-size: 0.8rem;
     font-weight: 500;
@@ -182,13 +182,13 @@ body {
 }
 
 .btn-soft:hover {
-    background: rgba(229, 200, 139, 0.12);
+    background: rgba(229, 200, 139, 0.14);
     border-color: var(--border-strong);
 }
 
 .cozy-input {
     width: 100%;
-    background: rgba(11, 16, 33, 0.75);
+    background: rgba(11, 16, 33, 0.72);
     border: 1px solid var(--border-warm);
     border-radius: var(--radius-md);
     color: var(--text-main);
@@ -244,9 +244,9 @@ body {
     overflow-x: auto;
     border-radius: var(--radius-lg);
     border: 1px solid var(--border-warm);
-    background: color-mix(in srgb, var(--bg-panel-solid) calc(var(--panel-alpha, 0.72) * 100%), transparent);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    background: rgba(var(--bg-panel-rgb), var(--panel-alpha, 0.72));
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     box-shadow: var(--shadow-soft);
 }
 
@@ -260,7 +260,7 @@ body {
     position: sticky;
     top: 0;
     z-index: 10;
-    background: rgba(18, 25, 48, 0.92);
+    background: rgba(var(--bg-panel-rgb), calc(var(--panel-alpha, 0.72) + 0.12));
     border-bottom: 1px solid var(--border-warm);
     border-right: 1px solid var(--border-warm);
     padding: 0.7rem 0.5rem;
@@ -280,12 +280,12 @@ body {
     padding-top: 0.45rem;
     border-right: 1px solid var(--border-warm);
     border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-    background: rgba(11, 16, 33, 0.35);
+    background: rgba(11, 16, 33, 0.25);
 }
 
 .grid-slot-cell {
     position: relative;
-    height: 54px; /* altura fixa para os blocos de múltiplas horas encaixarem */
+    height: 54px;
     padding: 0;
     border-right: 1px solid rgba(255, 255, 255, 0.05);
     border-bottom: 1px solid rgba(255, 255, 255, 0.05);
@@ -357,6 +357,11 @@ body[data-theme="matcha"] .task-card {
     backdrop-filter: blur(6px);
 }
 
+/* Deixa os modais legíveis mesmo se os painéis estiverem bem transparentes */
+.modal-backdrop .cozy-panel {
+    background: rgba(var(--bg-panel-rgb), 0.94);
+}
+
 #toast {
     position: fixed;
     bottom: 1.25rem;
@@ -406,7 +411,7 @@ body[data-theme="matcha"] .task-card {
 10. BACKLOG & BOTÃO DE DUPLICAR CARD
    ========================================= */
 .backlog-card {
-    background: color-mix(in srgb, var(--bg-panel-solid) calc(var(--panel-alpha, 0.72) * 100%), transparent);
+    background: rgba(var(--bg-panel-rgb), var(--panel-alpha, 0.72));
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border: 1px solid var(--border-warm);
@@ -489,7 +494,7 @@ body[data-theme="matcha"] .task-card {
 .vision-card {
     break-inside: avoid;
     margin-bottom: 0.9rem;
-    background: color-mix(in srgb, var(--bg-panel-solid) calc(var(--panel-alpha, 0.72) * 100%), transparent);
+    background: rgba(var(--bg-panel-rgb), var(--panel-alpha, 0.72));
     border: 1px solid var(--border-warm);
     border-radius: var(--radius-md);
     overflow: hidden;
@@ -544,7 +549,7 @@ body[data-theme="matcha"] .task-card {
    ========================================= */
 body[data-theme="matcha"] {
     --bg-main: #eef3ea;
-    --bg-panel: rgba(248, 251, 245, 0.88);
+    --bg-panel-rgb: 248, 251, 245;
     --bg-panel-solid: #f8fbf5;
     --bg-cell: rgba(54, 79, 53, 0.03);
     --bg-cell-hover: rgba(107, 144, 102, 0.12);
@@ -559,7 +564,7 @@ body[data-theme="matcha"] {
 }
 
 body[data-theme="matcha"] .grid-header-cell {
-    background: rgba(248, 251, 245, 0.96);
+    background: rgba(248, 251, 245, calc(var(--panel-alpha, 0.72) + 0.12));
 }
 
 body[data-theme="matcha"] .grid-hour-cell {
@@ -573,16 +578,16 @@ body[data-theme="matcha"] .grid-slot-cell {
 }
 
 body[data-theme="matcha"] .cozy-input {
-    background: #ffffff;
+    background: rgba(255, 255, 255, 0.85);
 }
 
 body[data-theme="matcha"] .btn-soft {
-    background: rgba(54, 79, 53, 0.04);
+    background: rgba(54, 79, 53, 0.05);
 }
 
 body[data-theme="lavender"] {
     --bg-main: #161326;
-    --bg-panel: rgba(29, 24, 48, 0.78);
+    --bg-panel-rgb: 29, 24, 48;
     --bg-panel-solid: #1d1830;
     --bg-cell: rgba(255, 255, 255, 0.03);
     --bg-cell-hover: rgba(196, 167, 231, 0.1);
@@ -662,7 +667,7 @@ body[data-theme="matcha"] .grid-header-cell.is-today {
 .xp-card {
     padding: 0.65rem 0.75rem;
     border-radius: var(--radius-md);
-    background: var(--bg-cell);
+    background: rgba(var(--bg-panel-rgb), 0.35);
     border: 1px solid var(--border-warm);
 }
 
