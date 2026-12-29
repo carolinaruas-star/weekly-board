@@ -26,6 +26,7 @@ const THEME_PRESETS = [
 let state = loadState();
 let activeFilter = 'all';
 let draggedTaskId = null;
+let weekOffset = 0; // 0 = semana atual, -1 = anterior, +1 = próxima
 
 function loadState() {
     try {
@@ -63,6 +64,36 @@ function getTagById(tagId) {
 }
 
 /* =========================================
+1B. HELPERS DE DATA (NAVEGAÇÃO SEMANAL)
+   ========================================= */
+function getWeekStart(offset = 0) {
+    const today = new Date();
+    const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    start.setDate(start.getDate() - start.getDay() + offset * 7);
+    return start;
+}
+
+function formatShortDate(date) {
+    const d = String(date.getDate()).padStart(2, '0');
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    return `${d}/${m}`;
+}
+
+function isSameDay(a, b) {
+    return a.getFullYear() === b.getFullYear() &&
+           a.getMonth() === b.getMonth() &&
+           a.getDate() === b.getDate();
+}
+
+function updateWeekLabel() {
+    if (!weekRangeLabel) return;
+    const start = getWeekStart(weekOffset);
+    const end = new Date(start);
+    end.setDate(start.getDate() + 6);
+    weekRangeLabel.textContent = `${formatShortDate(start)} – ${formatShortDate(end)}`;
+}
+
+/* =========================================
 2. REFERÊNCIAS DO DOM
    ========================================= */
 const plannerGrid = document.getElementById('plannerGrid');
@@ -73,6 +104,12 @@ const progressBar = document.getElementById('progressBar');
 const btnNewTask = document.getElementById('btnNewTask');
 const btnNewTag = document.getElementById('btnNewTag');
 const btnClearDone = document.getElementById('btnClearDone');
+
+// Navegação semanal (opcionais enquanto não estiverem no index.html)
+const btnPrevWeek = document.getElementById('btnPrevWeek');
+const btnNextWeek = document.getElementById('btnNextWeek');
+const btnTodayWeek = document.getElementById('btnTodayWeek');
+const weekRangeLabel = document.getElementById('weekRangeLabel');
 
 const btnToggleTheme = document.getElementById('btnToggleTheme');
 const themeIcon = document.getElementById('themeIcon');
@@ -123,6 +160,7 @@ const newTagName = document.getElementById('newTagName');
 const newTagEmoji = document.getElementById('newTagEmoji');
 const newTagColor = document.getElementById('newTagColor');
 const closeTagModalBtn = document.getElementById('closeTagModal');
+const existingTagsList = document.getElementById('existingTagsList');
 
 // Backlog & Modal de Backlog
 const backlogList = document.getElementById('backlogList');
@@ -191,7 +229,7 @@ function renderFilters() {
     state.tags.forEach(tag => {
         const chip = document.createElement('button');
         chip.className = `filter-chip ${activeFilter === tag.id ? 'active' : ''}`;
-        chip.innerHTML = `<span>${tag.emoji}</span> <span>${tag.name}</span>`;
+        chip.innerHTML = `<span>${tag.emoji}</span> <span>${escapeHTML(tag.name)}</span>`;
         chip.addEventListener('click', () => {
             activeFilter = activeFilter === tag.id ? 'all' : tag.id;
             renderAll();
@@ -202,6 +240,8 @@ function renderFilters() {
 
 function renderGrid() {
     plannerGrid.innerHTML = '';
+    const weekStart = getWeekStart(weekOffset);
+    const today = new Date();
 
     // Canto superior esquerdo
     const cornerCell = document.createElement('div');
@@ -209,11 +249,18 @@ function renderGrid() {
     cornerCell.textContent = 'Hora';
     plannerGrid.appendChild(cornerCell);
 
-    // Cabeçalho dos dias
-    DAYS.forEach(day => {
+    // Cabeçalho dos dias com data real e destaque de hoje
+    DAYS.forEach((day, idx) => {
+        const cellDate = new Date(weekStart);
+        cellDate.setDate(weekStart.getDate() + idx);
+        const isToday = isSameDay(cellDate, today);
+
         const header = document.createElement('div');
-        header.className = 'grid-header-cell';
-        header.textContent = day;
+        header.className = `grid-header-cell ${isToday ? 'is-today' : ''}`;
+        header.innerHTML = `
+            <div>${day}</div>
+            <div class="text-[10px] font-mono-num font-normal opacity-80">${formatShortDate(cellDate)}</div>
+        `;
         plannerGrid.appendChild(header);
     });
 
@@ -277,6 +324,8 @@ function renderGrid() {
             plannerGrid.appendChild(slot);
         });
     });
+
+    updateWeekLabel();
 }
 
 function createTaskCard(task) {
@@ -286,6 +335,7 @@ function createTaskCard(task) {
 
     const card = document.createElement('div');
     card.className = `task-card ${task.done ? 'done' : ''}`;
+    card.style.setProperty('--tag-color', tag ? tag.color : 'var(--accent)');
     card.style.borderLeftColor = tag ? tag.color : 'var(--accent)';
     card.style.height = `calc(${duration * 100}% - 4px)`;
     card.draggable = true;
@@ -413,10 +463,54 @@ function closeTaskModal() {
     taskModal.classList.remove('flex');
 }
 
+function renderExistingTags() {
+    if (!existingTagsList) return;
+    existingTagsList.innerHTML = '';
+
+    state.tags.forEach(tag => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border text-xs';
+        row.style.borderColor = 'var(--border-warm)';
+        row.style.background = 'var(--bg-cell)';
+
+        row.innerHTML = `
+            <span class="flex items-center gap-2 truncate">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: ${tag.color};"></span>
+                <span>${tag.emoji}</span>
+                <span class="truncate">${escapeHTML(tag.name)}</span>
+            </span>
+            <button type="button" class="btn-soft px-2 py-0.5 text-[11px] shrink-0" title="Remover etiqueta">🗑️</button>
+        `;
+
+        row.querySelector('button').addEventListener('click', () => {
+            if (state.tags.length <= 1) {
+                showToast('Mantenha pelo menos uma etiqueta!');
+                return;
+            }
+            const fallbackTag = state.tags.find(t => t.id !== tag.id);
+            state.tags = state.tags.filter(t => t.id !== tag.id);
+
+            // Realoca tarefas e backlog que usavam essa etiqueta
+            state.tasks.forEach(t => { if (t.tagId === tag.id) t.tagId = fallbackTag.id; });
+            state.backlog.forEach(b => { if (b.tagId === tag.id) b.tagId = fallbackTag.id; });
+            if (activeFilter === tag.id) activeFilter = 'all';
+
+            saveState();
+            renderExistingTags();
+            renderAll();
+            renderBacklog();
+            showToast('Etiqueta removida!');
+        });
+
+        existingTagsList.appendChild(row);
+    });
+}
+
 function openTagModal() {
     tagForm.reset();
     newTagEmoji.value = '✨';
     newTagColor.value = '#e5c88b';
+    renderExistingTags();
     tagModal.classList.remove('hidden');
     tagModal.classList.add('flex');
     newTagName.focus();
@@ -432,6 +526,25 @@ function closeTagModal() {
    ========================================= */
 btnNewTask.addEventListener('click', () => openTaskModal());
 btnNewTag.addEventListener('click', openTagModal);
+
+if (btnPrevWeek) {
+    btnPrevWeek.addEventListener('click', () => {
+        weekOffset--;
+        renderGrid();
+    });
+}
+if (btnNextWeek) {
+    btnNextWeek.addEventListener('click', () => {
+        weekOffset++;
+        renderGrid();
+    });
+}
+if (btnTodayWeek) {
+    btnTodayWeek.addEventListener('click', () => {
+        weekOffset = 0;
+        renderGrid();
+    });
+}
 
 btnClearDone.addEventListener('click', () => {
     const before = state.tasks.length;
@@ -514,8 +627,11 @@ tagForm.addEventListener('submit', (e) => {
     });
 
     saveState();
+    renderExistingTags();
     renderAll();
-    closeTagModal();
+    tagForm.reset();
+    newTagEmoji.value = '✨';
+    newTagColor.value = '#e5c88b';
     showToast('Etiqueta criada!');
 });
 

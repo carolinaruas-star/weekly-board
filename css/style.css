@@ -62,10 +62,6 @@ body[data-theme="light"] .grid-slot-cell {
     border-bottom-color: rgba(29, 38, 66, 0.07);
 }
 
-body[data-theme="light"] .task-card {
-    background: rgba(255, 252, 246, 0.96);
-}
-
 body[data-theme="light"] .cozy-input {
     background: #ffffff;
 }
@@ -308,7 +304,7 @@ body {
 }
 
 /* =========================================
-7. CARDS DE TAREFA (Preenchem o bloco)
+7. CARDS DE TAREFA (Coloridos pela etiqueta)
    ========================================= */
 .task-card {
     position: absolute;
@@ -319,16 +315,26 @@ body {
     border-radius: var(--radius-sm);
     font-size: 0.76rem;
     line-height: 1.25;
-    background: rgba(18, 25, 48, 0.94);
-    border: 1px solid var(--border-warm);
-    border-left: 3px solid var(--accent);
+    background: color-mix(in srgb, var(--tag-color, var(--accent)) 28%, var(--bg-panel-solid));
+    border: 1px solid color-mix(in srgb, var(--tag-color, var(--accent)) 55%, transparent);
+    border-left: 3px solid var(--tag-color, var(--accent));
     color: var(--text-main);
     cursor: grab;
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
     overflow: hidden;
-    transition: transform 0.15s ease, opacity 0.15s ease;
+    transition: transform 0.15s ease, opacity 0.15s ease, background 0.15s ease;
+}
+
+body[data-theme="light"] .task-card {
+    background: color-mix(in srgb, var(--tag-color, var(--accent)) 24%, #ffffff);
+    border-color: color-mix(in srgb, var(--tag-color, var(--accent)) 50%, transparent);
+}
+
+body[data-theme="matcha"] .task-card {
+    background: color-mix(in srgb, var(--tag-color, var(--accent)) 24%, #f8fbf5);
+    border-color: color-mix(in srgb, var(--tag-color, var(--accent)) 50%, transparent);
 }
 
 .task-card:hover {
@@ -565,10 +571,6 @@ body[data-theme="matcha"] .grid-slot-cell {
     border-bottom-color: rgba(54, 79, 53, 0.07);
 }
 
-body[data-theme="matcha"] .task-card {
-    background: rgba(248, 251, 245, 0.96);
-}
-
 body[data-theme="matcha"] .cozy-input {
     background: #ffffff;
 }
@@ -627,4 +629,28 @@ body[data-theme="lavender"] {
     height: 18px;
     border-radius: 999px;
     border: 1px solid rgba(127, 127, 127, 0.35);
+}
+
+/* =========================================
+13. AJUSTES DE CALENDÁRIO & ETIQUETAS
+   ========================================= */
+.grid-header-cell.is-today {
+    background: rgba(229, 200, 139, 0.14);
+    border-bottom: 2px solid var(--accent);
+    color: var(--accent);
+}
+
+body[data-theme="light"] .grid-header-cell.is-today {
+    background: rgba(184, 142, 62, 0.14);
+    border-bottom: 2px solid var(--accent);
+}
+
+body[data-theme="matcha"] .grid-header-cell.is-today {
+    background: rgba(94, 132, 88, 0.16);
+    border-bottom: 2px solid var(--accent);
+}
+
+#weekRangeLabel {
+    color: var(--text-main);
+    letter-spacing: 0.02em;
 }
