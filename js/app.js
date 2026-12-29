@@ -9,6 +9,7 @@ const PANEL_ALPHA_KEY = 'weekly_board_panel_alpha';
 const DAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 // 24h começando às 07:00 e indo até 06:00 (fechando o ciclo 07:00–07:00)
 const HOURS = Array.from({ length: 24 }, (_, i) => (i + 7) % 24);
+const XP_PER_LEVEL = 100;
 
 const DEFAULT_TAGS = [
     { id: 'estudo', name: 'Estudos', emoji: '📚', color: '#7aa2f7' },
@@ -38,7 +39,8 @@ function loadState() {
                 tags: Array.isArray(parsed.tags) && parsed.tags.length ? parsed.tags : [...DEFAULT_TAGS],
                 tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
                 backlog: Array.isArray(parsed.backlog) ? parsed.backlog : [],
-                visionBoard: Array.isArray(parsed.visionBoard) ? parsed.visionBoard : []
+                visionBoard: Array.isArray(parsed.visionBoard) ? parsed.visionBoard : [],
+                xp: Number(parsed.xp) || 0
             };
         }
     } catch (err) {
@@ -48,7 +50,8 @@ function loadState() {
         tags: [...DEFAULT_TAGS],
         tasks: [],
         backlog: [],
-        visionBoard: []
+        visionBoard: [],
+        xp: 0
     };
 }
 
@@ -101,6 +104,11 @@ const plannerGrid = document.getElementById('plannerGrid');
 const filterBar = document.getElementById('filterBar');
 const progressText = document.getElementById('progressText');
 const progressBar = document.getElementById('progressBar');
+
+// Gamificação (Level & XP)
+const sidebarLevelBadge = document.getElementById('sidebarLevelBadge');
+const sidebarXpText = document.getElementById('sidebarXpText');
+const sidebarXpBar = document.getElementById('sidebarXpBar');
 
 const btnNewTask = document.getElementById('btnNewTask');
 const btnNewTag = document.getElementById('btnNewTag');
@@ -207,13 +215,38 @@ const toastEl = document.getElementById('toast');
 let toastTimer = null;
 
 /* =========================================
-3. FEEDBACK (TOAST) & PROGRESSO
+3. FEEDBACK (TOAST), PROGRESSO & GAMIFICAÇÃO
    ========================================= */
 function showToast(message) {
     toastEl.textContent = message;
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+}
+
+function addXp(amount) {
+    const oldLevel = Math.floor((Number(state.xp) || 0) / XP_PER_LEVEL) + 1;
+    state.xp = Math.max(0, (Number(state.xp) || 0) + amount);
+    const newLevel = Math.floor(state.xp / XP_PER_LEVEL) + 1;
+
+    renderXp();
+
+    if (amount > 0 && newLevel > oldLevel) {
+        showToast(`🎉 Level Up! Você chegou ao LVL ${String(newLevel).padStart(2, '0')}!`);
+    } else if (amount > 0) {
+        showToast(`+${amount} XP conquistados! ✨`);
+    }
+}
+
+function renderXp() {
+    const totalXp = Number(state.xp) || 0;
+    const level = Math.floor(totalXp / XP_PER_LEVEL) + 1;
+    const currentXp = totalXp % XP_PER_LEVEL;
+    const percent = Math.round((currentXp / XP_PER_LEVEL) * 100);
+
+    if (sidebarLevelBadge) sidebarLevelBadge.textContent = `LVL ${String(level).padStart(2, '0')}`;
+    if (sidebarXpText) sidebarXpText.textContent = `${currentXp} / ${XP_PER_LEVEL} XP`;
+    if (sidebarXpBar) sidebarXpBar.style.width = `${percent}%`;
 }
 
 function updateProgress() {
@@ -384,11 +417,13 @@ function createTaskCard(task) {
         showToast('Tarefa duplicada! Arraste para o dia desejado.');
     });
 
-    // Marcar/desmarcar como concluída
+    // Marcar/desmarcar como concluída (+XP)
     const checkbox = card.querySelector('input[type="checkbox"]');
     checkbox.addEventListener('click', (e) => {
         e.stopPropagation();
         task.done = checkbox.checked;
+        const xpReward = (Number(task.duration) || 1) * 25;
+        addXp(task.done ? xpReward : -xpReward);
         saveState();
         renderAll();
     });
@@ -426,6 +461,7 @@ function renderAll() {
     renderGrid();
     updateProgress();
     renderHome();
+    renderXp();
 }
 
 /* =========================================
@@ -569,7 +605,7 @@ btnClearDone.addEventListener('click', () => {
     if (removed > 0) {
         saveState();
         renderAll();
-        showToast(`${removed} tarefa(s) removida(s)!`);
+        showToast(`${removed} tarefa(s) removida(s)! XP mantido.`);
     } else {
         showToast('Nenhuma tarefa concluída para limpar.');
     }
@@ -747,6 +783,8 @@ function renderHome() {
 
         item.querySelector('input[type="checkbox"]').addEventListener('change', (e) => {
             task.done = e.target.checked;
+            const xpReward = (Number(task.duration) || 1) * 25;
+            addXp(task.done ? xpReward : -xpReward);
             saveState();
             renderAll();
             renderHome();
@@ -797,6 +835,7 @@ function renderBacklog() {
 
         card.querySelector('input[type="checkbox"]').addEventListener('change', (e) => {
             item.done = e.target.checked;
+            addXp(item.done ? 40 : -40);
             saveState();
             renderBacklog();
             renderHome();
@@ -1040,7 +1079,8 @@ importJsonInput.addEventListener('change', (e) => {
                 tags: Array.isArray(imported.tags) && imported.tags.length ? imported.tags : [...DEFAULT_TAGS],
                 tasks: Array.isArray(imported.tasks) ? imported.tasks : [],
                 backlog: Array.isArray(imported.backlog) ? imported.backlog : [],
-                visionBoard: Array.isArray(imported.visionBoard) ? imported.visionBoard : []
+                visionBoard: Array.isArray(imported.visionBoard) ? imported.visionBoard : [],
+                xp: Number(imported.xp) || 0
             };
 
             saveState();

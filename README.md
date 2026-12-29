@@ -22,7 +22,7 @@ Aplicação web estática para organização semanal, construída com HTML, CSS 
 - [X] Aba com temas pré-definidos
 - [X] Opção tema escuro/claro
 - [X] Tela de Início (Dashboard) separada do Calendário com resumo da semana e widgets
-- [ ] Sistema gamificado com Level, barra de XP e recompensas por atividades concluídas
+- [X] Sistema gamificado com Level, barra de XP e recompensas por atividades concluídas
 
 ---
 

@@ -655,3 +655,42 @@ body[data-theme="matcha"] .grid-header-cell.is-today {
     color: var(--text-main);
     letter-spacing: 0.02em;
 }
+
+/* =========================================
+14. GAMIFICAÇÃO (LEVEL & XP - COZY RPG)
+   ========================================= */
+.xp-card {
+    padding: 0.65rem 0.75rem;
+    border-radius: var(--radius-md);
+    background: var(--bg-cell);
+    border: 1px solid var(--border-warm);
+}
+
+.level-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    background: var(--accent);
+    color: var(--accent-text);
+}
+
+.xp-bar-track {
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(127, 127, 127, 0.2);
+    overflow: hidden;
+    border: 1px solid var(--border-warm);
+}
+
+.xp-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent), #9ece6a);
+    transition: width 0.35s ease;
+}

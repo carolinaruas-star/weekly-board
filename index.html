@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Weekly Board ✨</title>
+    <title>Meu Cantinho Semanal ✨</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,6 +25,17 @@
                 <div class="min-w-0">
                     <h1 class="font-bold text-sm truncate" style="color: var(--text-main);">Weekly Board</h1>
                     <p class="text-[11px] truncate" style="color: var(--text-muted);">Botânico & Cozy 🌿</p>
+                </div>
+            </div>
+
+            <!-- Gamificação: Level & XP -->
+            <div class="xp-card flex flex-col gap-1.5">
+                <div class="flex items-center justify-between text-xs">
+                    <span id="sidebarLevelBadge" class="level-badge font-mono-num">LVL 01</span>
+                    <span id="sidebarXpText" class="text-[11px] font-mono-num" style="color: var(--text-muted);">0 / 100 XP</span>
+                </div>
+                <div class="xp-bar-track">
+                    <div id="sidebarXpBar" class="xp-bar-fill" style="width: 0%;"></div>
                 </div>
             </div>
 
@@ -115,7 +126,7 @@
             <div class="cozy-panel p-4 flex flex-col gap-3">
                 <div class="flex items-center justify-between">
                     <div>
-                        <h3 class="font-bold text-sm">Hoje no Calendário</h3>
+                        <h3 class="font-bold text-sm">Quest Log de Hoje ✨</h3>
                         <p class="text-[11px]" style="color: var(--text-muted);">Suas atividades programadas para hoje</p>
                     </div>
                     <button type="button" data-goto="board" class="btn-soft text-xs py-1 px-2.5">Ver semana</button>
