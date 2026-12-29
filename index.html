@@ -67,7 +67,7 @@
 
     <!-- MAIN CONTENT -->
     <main class="flex-1 min-w-0 p-3 lg:p-4 lg:pl-0 flex flex-col gap-4">
-        
+
         <!-- VIEW 0: INÍCIO (DASHBOARD) -->
         <section id="view-home" class="flex flex-col gap-4">
             <!-- Saudação -->
@@ -75,57 +75,57 @@
                 <div>
                     <h2 id="homeGreeting" class="text-xl font-bold">Olá, Carolina! ✨</h2>
                     <p id="homeDateLabel" class="text-xs mt-0.5" style="color: var(--text-muted);">Carregando data...</p>
+                </div>
+                <button type="button" id="btnHomeQuickTask" class="btn-accent">+ Nova Tarefa</button>
             </div>
-            <button type="button" id="btnHomeQuickTask" class="btn-accent">+ Nova Tarefa</button>
-        </div>
 
-        <!-- Widgets superiores -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <!-- Progresso da Semana -->
-            <div class="cozy-panel p-4 flex flex-col gap-2">
+            <!-- Widgets superiores -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <!-- Progresso da Semana -->
+                <div class="cozy-panel p-4 flex flex-col gap-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold" style="color: var(--text-muted);">Resumo da Semana</span>
+                        <span id="homeProgressPercent" class="text-xs font-mono-num font-bold" style="color: var(--accent);">0%</span>
+                    </div>
+                    <p id="homeProgressText" class="text-lg font-bold font-mono-num">0/0 concluídas</p>
+                    <div class="w-full h-2 rounded-full overflow-hidden" style="background: rgba(127,127,127,0.2);">
+                        <div id="homeProgressBar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: var(--accent);"></div>
+                    </div>
+                    <button type="button" data-goto="board" class="btn-soft text-[11px] py-1 mt-1 w-fit">Abrir Calendário →</button>
+                </div>
+
+                <!-- Widget Backlog -->
+                <div class="cozy-panel p-4 flex flex-col gap-2">
+                    <span class="text-xs font-semibold" style="color: var(--text-muted);">Backlog</span>
+                    <p id="homeBacklogCount" class="text-lg font-bold font-mono-num">0 pendentes</p>
+                    <p class="text-[11px]" style="color: var(--text-muted);">Atividades sem horário fixo</p>
+                    <button type="button" data-goto="backlog" class="btn-soft text-[11px] py-1 mt-auto w-fit">Ver Backlog →</button>
+                </div>
+
+                <!-- Widget Vision Board -->
+                <div class="cozy-panel p-4 flex flex-col gap-2">
+                    <span class="text-xs font-semibold" style="color: var(--text-muted);">Vision Board</span>
+                    <p id="homeVisionCount" class="text-lg font-bold font-mono-num">0 imagens</p>
+                    <p class="text-[11px]" style="color: var(--text-muted);">Inspirações e metas visuais</p>
+                    <button type="button" data-goto="vision" class="btn-soft text-[11px] py-1 mt-auto w-fit">Abrir Mural →</button>
+                </div>
+            </div>
+
+            <!-- Mini-Calendário de Hoje -->
+            <div class="cozy-panel p-4 flex flex-col gap-3">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-semibold" style="color: var(--text-muted);">Resumo da Semana</span>
-                    <span id="homeProgressPercent" class="text-xs font-mono-num font-bold" style="color: var(--accent);">0%</span>
+                    <div>
+                        <h3 class="font-bold text-sm">Hoje no Calendário</h3>
+                        <p class="text-[11px]" style="color: var(--text-muted);">Suas atividades programadas para hoje</p>
+                    </div>
+                    <button type="button" data-goto="board" class="btn-soft text-xs py-1 px-2.5">Ver semana</button>
+                </div>
+                <div id="homeTodayList" class="flex flex-col gap-2"></div>
             </div>
-            <p id="homeProgressText" class="text-lg font-bold font-mono-num">0/0 concluídas</p>
-            <div class="w-full h-2 rounded-full overflow-hidden" style="background: rgba(127,127,127,0.2);">
-                <div id="homeProgressBar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: var(--accent);"></div>
-            </div>
-            <button type="button" data-goto="board" class="btn-soft text-[11px] py-1 mt-1 w-fit">Abrir Calendário →</button>
-        </div>
+        </section>
 
-        <!-- Widget Backlog -->
-        <div class="cozy-panel p-4 flex flex-col gap-2">
-            <span class="text-xs font-semibold" style="color: var(--text-muted);">Backlog</span>
-            <p id="homeBacklogCount" class="text-lg font-bold font-mono-num">0 pendentes</p>
-            <p class="text-[11px]" style="color: var(--text-muted);">Atividades sem horário fixo</p>
-            <button type="button" data-goto="backlog" class="btn-soft text-[11px] py-1 mt-auto w-fit">Ver Backlog →</button>
-        </div>
-
-        <!-- Widget Vision Board -->
-        <div class="cozy-panel p-4 flex flex-col gap-2">
-            <span class="text-xs font-semibold" style="color: var(--text-muted);">Vision Board</span>
-            <p id="homeVisionCount" class="text-lg font-bold font-mono-num">0 imagens</p>
-            <p class="text-[11px]" style="color: var(--text-muted);">Inspirações e metas visuais</p>
-            <button type="button" data-goto="vision" class="btn-soft text-[11px] py-1 mt-auto w-fit">Abrir Mural →</button>
-        </div>
-    </div>
-
-    <!-- Mini-Calendário de Hoje -->
-    <div class="cozy-panel p-4 flex flex-col gap-3">
-        <div class="flex items-center justify-between">
-            <div>
-                <h3 class="font-bold text-sm">Hoje no Calendário</h3>
-                <p class="text-[11px]" style="color: var(--text-muted);">Suas atividades programadas para hoje</p>
-            </div>
-            <button type="button" data-goto="board" class="btn-soft text-xs py-1 px-2.5">Ver semana</button>
-        </div>
-        <div id="homeTodayList" class="flex flex-col gap-2"></div>
-    </div>
-</section>
-
-        <!-- VIEW 1: INÍCIO (CALENDÁRIO 24H) -->
-        <section id="view-board" class="flex flex-col gap-3">
+        <!-- VIEW 1: CALENDÁRIO 24H -->
+        <section id="view-board" class="hidden flex-col gap-3">
             <div class="cozy-panel p-4 flex flex-col gap-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
@@ -317,8 +317,12 @@
                 <input type="url" id="wallpaperUrlInput" class="cozy-input" placeholder="URL da imagem (https://... opcional)">
                 <input type="file" id="wallpaperFileInput" accept="image/*" class="cozy-input text-xs">
                 <div class="flex items-center gap-2">
-                    <label for="wallpaperOpacity" class="text-[11px] shrink-0" style="color: var(--text-muted);">Opacidade:</label>
+                    <label for="wallpaperOpacity" class="text-[11px] shrink-0" style="color: var(--text-muted);">Opacidade do fundo:</label>
                     <input type="range" id="wallpaperOpacity" min="0" max="0.8" step="0.05" value="0.25" class="w-full">
+                </div>
+                <div class="flex items-center gap-2">
+                    <label for="panelOpacity" class="text-[11px] shrink-0" style="color: var(--text-muted);">Transparência das caixas:</label>
+                    <input type="range" id="panelOpacity" min="0.15" max="1" step="0.05" value="0.72" class="w-full">
                 </div>
                 <div class="flex justify-between gap-2 pt-1">
                     <button type="button" id="btnClearWallpaper" class="btn-soft text-xs">Remover Fundo</button>

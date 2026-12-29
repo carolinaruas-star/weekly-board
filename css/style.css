@@ -7,6 +7,7 @@
     --bg-panel-solid: #121930;
     --bg-cell: rgba(255, 255, 255, 0.03);
     --bg-cell-hover: rgba(229, 200, 139, 0.08);
+    --panel-alpha: 0.72;
 
     --border-warm: rgba(229, 200, 139, 0.18);
     --border-strong: rgba(229, 200, 139, 0.35);
@@ -90,7 +91,7 @@ body {
     font-family: 'Cascadia Mono', monospace;
 }
 
-/* Camadas de wallpaper (prontas para a branch feat/tema-visual) */
+/* Camadas de wallpaper */
 #wallpaperLayer {
     position: fixed;
     inset: 0;
@@ -113,7 +114,7 @@ body {
 3. PAINÉIS (Glassmorphism) & SIDEBAR
    ========================================= */
 .cozy-panel {
-    background: var(--bg-panel);
+    background: color-mix(in srgb, var(--bg-panel-solid) calc(var(--panel-alpha, 0.72) * 100%), transparent);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     border: 1px solid var(--border-warm);
@@ -243,7 +244,7 @@ body {
     overflow-x: auto;
     border-radius: var(--radius-lg);
     border: 1px solid var(--border-warm);
-    background: var(--bg-panel);
+    background: color-mix(in srgb, var(--bg-panel-solid) calc(var(--panel-alpha, 0.72) * 100%), transparent);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     box-shadow: var(--shadow-soft);
@@ -405,7 +406,7 @@ body[data-theme="matcha"] .task-card {
 10. BACKLOG & BOTÃO DE DUPLICAR CARD
    ========================================= */
 .backlog-card {
-    background: var(--bg-panel);
+    background: color-mix(in srgb, var(--bg-panel-solid) calc(var(--panel-alpha, 0.72) * 100%), transparent);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border: 1px solid var(--border-warm);
@@ -488,7 +489,7 @@ body[data-theme="matcha"] .task-card {
 .vision-card {
     break-inside: avoid;
     margin-bottom: 0.9rem;
-    background: var(--bg-panel);
+    background: color-mix(in srgb, var(--bg-panel-solid) calc(var(--panel-alpha, 0.72) * 100%), transparent);
     border: 1px solid var(--border-warm);
     border-radius: var(--radius-md);
     overflow: hidden;

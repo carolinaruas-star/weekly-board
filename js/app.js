@@ -4,6 +4,7 @@
 const STORAGE_KEY = 'weekly_board_data_v1';
 const THEME_KEY = 'weekly_board_theme';
 const WALLPAPER_KEY = 'weekly_board_wallpaper';
+const PANEL_ALPHA_KEY = 'weekly_board_panel_alpha';
 
 const DAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 // 24h começando às 07:00 e indo até 06:00 (fechando o ciclo 07:00–07:00)
@@ -115,7 +116,7 @@ const btnToggleTheme = document.getElementById('btnToggleTheme');
 const themeIcon = document.getElementById('themeIcon');
 const themeLabel = document.getElementById('themeLabel');
 
-// Galeria de Temas & Wallpaper
+// Galeria de Temas, Wallpaper & Transparência
 const btnOpenThemes = document.getElementById('btnOpenThemes');
 const themesModal = document.getElementById('themesModal');
 const closeThemesModalBtn = document.getElementById('closeThemesModal');
@@ -124,6 +125,7 @@ const wallpaperLayer = document.getElementById('wallpaperLayer');
 const wallpaperUrlInput = document.getElementById('wallpaperUrlInput');
 const wallpaperFileInput = document.getElementById('wallpaperFileInput');
 const wallpaperOpacityInput = document.getElementById('wallpaperOpacity');
+const panelOpacityInput = document.getElementById('panelOpacity');
 const btnSaveWallpaper = document.getElementById('btnSaveWallpaper');
 const btnClearWallpaper = document.getElementById('btnClearWallpaper');
 
@@ -1061,7 +1063,7 @@ importJsonInput.addEventListener('change', (e) => {
 });
 
 /* =========================================
-6E. GALERIA DE TEMAS & WALLPAPER
+6E. GALERIA DE TEMAS, WALLPAPER & TRANSPARÊNCIA
    ========================================= */
 function renderThemePresets() {
     const current = document.body.dataset.theme || 'dark';
@@ -1102,6 +1104,25 @@ function initWallpaper() {
             wallpaperOpacityInput.value = saved.opacity ?? 0.25;
         }
     } catch {}
+}
+
+function applyPanelAlpha(alpha) {
+    document.documentElement.style.setProperty('--panel-alpha', alpha);
+}
+
+function initPanelAlpha() {
+    const saved = localStorage.getItem(PANEL_ALPHA_KEY);
+    const alpha = saved !== null ? Number(saved) : 0.72;
+    applyPanelAlpha(alpha);
+    if (panelOpacityInput) panelOpacityInput.value = alpha;
+}
+
+if (panelOpacityInput) {
+    panelOpacityInput.addEventListener('input', () => {
+        const val = panelOpacityInput.value;
+        applyPanelAlpha(val);
+        localStorage.setItem(PANEL_ALPHA_KEY, val);
+    });
 }
 
 btnOpenThemes.addEventListener('click', () => {
@@ -1163,6 +1184,7 @@ btnClearWallpaper.addEventListener('click', () => {
    ========================================= */
 initTheme();
 initWallpaper();
+initPanelAlpha();
 renderAll();
 renderBacklog();
 renderVisionBoard();
