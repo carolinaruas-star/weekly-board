@@ -105,7 +105,7 @@ const btnNewTask = document.getElementById('btnNewTask');
 const btnNewTag = document.getElementById('btnNewTag');
 const btnClearDone = document.getElementById('btnClearDone');
 
-// Navegação semanal (opcionais enquanto não estiverem no index.html)
+// Navegação semanal
 const btnPrevWeek = document.getElementById('btnPrevWeek');
 const btnNextWeek = document.getElementById('btnNextWeek');
 const btnTodayWeek = document.getElementById('btnTodayWeek');
@@ -129,9 +129,21 @@ const btnClearWallpaper = document.getElementById('btnClearWallpaper');
 
 // Navegação & Views
 const navItems = document.querySelectorAll('.nav-item');
+const viewHome = document.getElementById('view-home');
 const viewBoard = document.getElementById('view-board');
 const viewBacklog = document.getElementById('view-backlog');
 const viewVision = document.getElementById('view-vision');
+
+// Dashboard (Início)
+const homeGreeting = document.getElementById('homeGreeting');
+const homeDateLabel = document.getElementById('homeDateLabel');
+const homeProgressText = document.getElementById('homeProgressText');
+const homeProgressPercent = document.getElementById('homeProgressPercent');
+const homeProgressBar = document.getElementById('homeProgressBar');
+const homeBacklogCount = document.getElementById('homeBacklogCount');
+const homeVisionCount = document.getElementById('homeVisionCount');
+const homeTodayList = document.getElementById('homeTodayList');
+const btnHomeQuickTask = document.getElementById('btnHomeQuickTask');
 
 // Backup JSON
 const btnExportJson = document.getElementById('btnExportJson');
@@ -411,6 +423,7 @@ function renderAll() {
     renderFilters();
     renderGrid();
     updateProgress();
+    renderHome();
 }
 
 /* =========================================
@@ -636,27 +649,114 @@ tagForm.addEventListener('submit', (e) => {
 });
 
 /* =========================================
-6B. NAVEGAÇÃO & BACKLOG (SEM HORÁRIO FIXO)
+6B. NAVEGAÇÃO & DASHBOARD (INÍCIO)
    ========================================= */
-navItems.forEach(btn => {
-    btn.addEventListener('click', () => {
-        const target = btn.dataset.view;
-        navItems.forEach(b => b.classList.toggle('active', b === btn));
+function switchView(target) {
+    navItems.forEach(b => b.classList.toggle('active', b.dataset.view === target));
 
-        viewBoard.classList.toggle('hidden', target !== 'board');
-        viewBoard.classList.toggle('flex', target === 'board');
+    const views = {
+        home: viewHome,
+        board: viewBoard,
+        backlog: viewBacklog,
+        vision: viewVision
+    };
 
-        viewBacklog.classList.toggle('hidden', target !== 'backlog');
-        viewBacklog.classList.toggle('flex', target === 'backlog');
-
-        viewVision.classList.toggle('hidden', target !== 'vision');
-        viewVision.classList.toggle('flex', target === 'vision');
-
-        if (target === 'backlog') renderBacklog();
-        if (target === 'vision') renderVisionBoard();
+    Object.entries(views).forEach(([key, el]) => {
+        if (!el) return;
+        el.classList.toggle('hidden', key !== target);
+        el.classList.toggle('flex', key === target);
     });
+
+    if (target === 'home') renderHome();
+    if (target === 'backlog') renderBacklog();
+    if (target === 'vision') renderVisionBoard();
+}
+
+navItems.forEach(btn => {
+    btn.addEventListener('click', () => switchView(btn.dataset.view));
 });
 
+document.querySelectorAll('[data-goto]').forEach(btn => {
+    btn.addEventListener('click', () => switchView(btn.dataset.goto));
+});
+
+if (btnHomeQuickTask) {
+    btnHomeQuickTask.addEventListener('click', () => openTaskModal(null, new Date().getDay(), new Date().getHours()));
+}
+
+function renderHome() {
+    if (!viewHome) return;
+
+    const now = new Date();
+    const hour = now.getHours();
+    let saudacao = 'Boa noite';
+    if (hour >= 5 && hour < 12) saudacao = 'Bom dia';
+    else if (hour >= 12 && hour < 18) saudacao = 'Boa tarde';
+
+    if (homeGreeting) homeGreeting.textContent = `${saudacao}, Carolina! ✨`;
+    if (homeDateLabel) {
+        homeDateLabel.textContent = now.toLocaleDateString('pt-BR', {
+            weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+        });
+    }
+
+    // Progresso da semana
+    const total = state.tasks.length;
+    const done = state.tasks.filter(t => t.done).length;
+    const percent = total ? Math.round((done / total) * 100) : 0;
+    if (homeProgressText) homeProgressText.textContent = `${done}/${total} concluídas`;
+    if (homeProgressPercent) homeProgressPercent.textContent = `${percent}%`;
+    if (homeProgressBar) homeProgressBar.style.width = `${percent}%`;
+
+    // Contadores de Backlog e Vision Board
+    const pendingBacklog = state.backlog.filter(b => !b.done).length;
+    if (homeBacklogCount) homeBacklogCount.textContent = `${pendingBacklog} pendente${pendingBacklog === 1 ? '' : 's'}`;
+    if (homeVisionCount) homeVisionCount.textContent = `${state.visionBoard.length} image${state.visionBoard.length === 1 ? 'm' : 'ns'}`;
+
+    // Mini-calendário de hoje
+    if (!homeTodayList) return;
+    const todayIndex = now.getDay();
+    const todayTasks = state.tasks
+        .filter(t => t.day === todayIndex)
+        .sort((a, b) => a.hour - b.hour);
+
+    if (!todayTasks.length) {
+        homeTodayList.innerHTML = `<p class="text-xs py-2" style="color: var(--text-muted);">Nenhuma tarefa agendada para hoje. Que tal planejar seu dia no Calendário?</p>`;
+        return;
+    }
+
+    homeTodayList.innerHTML = '';
+    todayTasks.forEach(task => {
+        const tag = getTagById(task.tagId);
+        const item = document.createElement('div');
+        item.className = 'flex items-center justify-between gap-2 px-3 py-2 rounded-lg border text-xs';
+        item.style.borderColor = 'var(--border-warm)';
+        item.style.borderLeft = `3px solid ${tag ? tag.color : 'var(--accent)'}`;
+        item.style.background = 'var(--bg-cell)';
+
+        item.innerHTML = `
+            <div class="flex items-center gap-2 min-w-0">
+                <input type="checkbox" ${task.done ? 'checked' : ''} class="cursor-pointer accent-amber-300">
+                <span class="font-mono-num shrink-0" style="color: var(--text-muted);">${formatHour(task.hour)}</span>
+                <span class="truncate ${task.done ? 'line-through opacity-55' : ''}">${tag ? tag.emoji : '✨'} ${escapeHTML(task.title)}</span>
+            </div>
+            <span class="text-[10px] shrink-0" style="color: var(--text-muted);">${task.duration || 1}h</span>
+        `;
+
+        item.querySelector('input[type="checkbox"]').addEventListener('change', (e) => {
+            task.done = e.target.checked;
+            saveState();
+            renderAll();
+            renderHome();
+        });
+
+        homeTodayList.appendChild(item);
+    });
+}
+
+/* =========================================
+6B1. BACKLOG (SEM HORÁRIO FIXO)
+   ========================================= */
 function renderBacklog() {
     backlogList.innerHTML = '';
 
@@ -697,6 +797,7 @@ function renderBacklog() {
             item.done = e.target.checked;
             saveState();
             renderBacklog();
+            renderHome();
         });
 
         card.querySelector('.btn-edit-backlog').addEventListener('click', () => openBacklogModal(item));
@@ -769,6 +870,7 @@ backlogForm.addEventListener('submit', (e) => {
 
     saveState();
     renderBacklog();
+    renderHome();
     closeBacklogModal();
 });
 
@@ -778,6 +880,7 @@ btnDeleteBacklog.addEventListener('click', () => {
     state.backlog = state.backlog.filter(b => b.id !== id);
     saveState();
     renderBacklog();
+    renderHome();
     closeBacklogModal();
     showToast('Atividade excluída!');
 });
@@ -810,6 +913,7 @@ function renderVisionBoard() {
             state.visionBoard = state.visionBoard.filter(v => v.id !== item.id);
             saveState();
             renderVisionBoard();
+            renderHome();
             showToast('Imagem removida!');
         });
 
@@ -850,6 +954,7 @@ visionForm.addEventListener('submit', (e) => {
         });
         saveState();
         renderVisionBoard();
+        renderHome();
         closeVisionModal();
         showToast('Imagem adicionada ao Vision Board!');
     };
